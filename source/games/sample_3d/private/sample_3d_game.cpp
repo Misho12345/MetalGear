@@ -27,7 +27,7 @@ namespace
 //--------------------------------------------------------------
 sample_3d_game::sample_3d_game(buz::engine& engine)
 	: buz::game_3d(engine)
-	, m_soldier_position{ 0.0f, 0.0f, 2.0f }
+	, m_soldier_position{ 2.0f, 0.0f, 1.0f }
 {
 	m_font.atlas = buz::load_texture(engine, "fonts/font_8x8.png");
 
@@ -35,7 +35,7 @@ sample_3d_game::sample_3d_game(buz::engine& engine)
 	// so the same mesh can be drawn with other materials too.
 	m_crate_mesh = buz::load_mesh(engine, "models/crate.gltf");
 	m_crate_material.base_texture = buz::load_texture(engine, "models/crate.png");
-	m_crate_positions = { { 3.0f, 0.0f, -1.0f }, { 4.1f, 0.0f, -1.2f }, { 3.5f, 1.0f, -1.1f }, { -4.0f, 0.0f, 3.0f } };
+	m_crate_positions = { { 3.0f, 0.0f, -1.0f }, { 4.1f, 0.0f, -1.2f }, { 3.0f, 1.0f, -1.0f }, { -4.0f, 0.0f, 3.0f } };
 
 	// load_mesh merges the soldier's parts into one statue, as they stand in
 	// the file. To animate him, load_model keeps the parts, their hierarchy
