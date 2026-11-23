@@ -102,7 +102,8 @@ void sample_3d_game::draw_debug_shapes(buz::world_renderer_3d& world) const
 	const buz::color collider_color = { 0.2f, 1.0f, 0.2f, 1.0f };
 	for (const buz::vec3& position : m_crate_positions)
 	{
-		buz::debug_draw::box(world, buz::aabb_from_center_size(position + buz::vec3(0.0f, 0.5f, 0.0f), { 1.0f, 1.0f, 1.0f }), collider_color);
+		const buz::aabb& bounds = m_crate_mesh->get_bounds();
+		buz::debug_draw::box(world, { bounds.min + position, bounds.max + position }, collider_color);
 	}
 	buz::debug_draw::box(world, buz::aabb_from_center_size({ -5.0f, 1.25f, 4.5f }, { 6.0f, 2.5f, 2.4f }), collider_color);
 
