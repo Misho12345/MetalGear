@@ -8,6 +8,9 @@
 #include "renderer_3d/debug_draw.h"
 #include "renderer_3d/mesh.h"
 
+#include "engine/window.h"
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/ext/matrix_transform.hpp>
 #include <iterator>
 
 namespace
@@ -44,10 +47,14 @@ sample_3d_game::sample_3d_game(buz::engine& engine)
 }
 
 //--------------------------------------------------------------
-void sample_3d_game::on_render_world(buz::engine& /*engine*/, buz::world_renderer_3d& world)
+void sample_3d_game::on_render_world(buz::engine& engine, buz::world_renderer_3d& world)
 {
-	// No camera is set, so the world is seen from the renderer's default
-	// spot. A camera of your own is two matrices (see Drawing in 3D).
+	const buz::vec2 size = engine.get_window().get_size();
+	const float aspect = size.y > 0.0f ? size.x / size.y : 1.0f;
+	const buz::mat4 view = glm::lookAtRH(buz::vec3(0.0f, 16.0f, 7.0f), buz::vec3(0.0f), buz::vec3(0.0f, 1.0f, 0.0f));
+	const buz::mat4 projection = glm::perspectiveRH_ZO(glm::radians(60.0f), aspect, 0.1f, 200.0f);
+	world.set_camera(view, projection);
+
 	draw_harbour(world);
 
 	for (const buz::vec3& position : m_crate_positions)
