@@ -37,7 +37,8 @@ sample_3d_game::sample_3d_game(buz::engine& engine)
 	// load_mesh gives the triangles only; the texture is loaded separately
 	// so the same mesh can be drawn with other materials too.
 	m_crate_mesh = buz::load_mesh(engine, "models/crate.gltf");
-	m_crate_material.base_texture = buz::load_texture(engine, "models/crate.png");
+	const auto crate_texture = buz::load_texture(engine, "models/crate.png");
+	m_crate_material.base_texture = crate_texture;
 	m_crate_positions = { { 3.0f, 0.0f, -1.0f }, { 4.1f, 0.0f, -1.2f }, { 3.0f, 1.0f, -1.0f }, { -4.0f, 0.0f, 3.0f } };
 
 	// load_mesh merges the soldier's parts into one statue, as they stand in
@@ -59,7 +60,12 @@ void sample_3d_game::on_render_world(buz::engine& engine, buz::world_renderer_3d
 
 	for (const buz::vec3& position : m_crate_positions)
 	{
-		world.draw(*m_crate_mesh, m_crate_material, glm::translate(buz::mat4(1.0f), position));
+		buz::material look = m_crate_material;
+		if (position.y > 0.0f)
+		{
+			look.base_texture.reset();
+		}
+		world.draw(*m_crate_mesh, look, glm::translate(buz::mat4(1.0f), position));
 	}
 
 	if (m_soldier_mesh)
