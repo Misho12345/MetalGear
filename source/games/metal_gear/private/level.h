@@ -33,7 +33,14 @@ public:
 	[[nodiscard]] std::size_t get_placement_count() const;
 
 private:
+	enum class pass
+	{
+		opaque,
+		see_through
+	};
+
 	void add_scene(asset_cache& cache, const std::string& scene_id, const buz::mat4& parent_world, const std::string& name_prefix, std::vector<std::string>& visiting);
+	void draw_pass(buz::world_renderer_3d& world, pass which) const;
 
 	std::vector<placement> placements_;
 };

@@ -50,13 +50,21 @@ void level::add_scene(asset_cache& cache, const std::string& scene_id, const buz
 
 void level::draw(buz::world_renderer_3d& world) const
 {
+	// See-through parts (the water) last, so whatever is behind them is already drawn
+	draw_pass(world, pass::opaque);
+	draw_pass(world, pass::see_through);
+}
+
+void level::draw_pass(buz::world_renderer_3d& world, pass which) const
+{
 	for (const placement& item : placements_)
 	{
 		const std::vector<buz::model_node>& nodes = item.model->model.nodes;
 		for (std::size_t i = 0; i < nodes.size(); ++i)
 		{
 			const buz::model_node& node = nodes[i];
-			if (!node.shape)
+			const pass node_pass = node.look.base_color.a < 1.0f ? pass::see_through : pass::opaque;
+			if (!node.shape || node_pass != which)
 			{
 				continue;
 			}
