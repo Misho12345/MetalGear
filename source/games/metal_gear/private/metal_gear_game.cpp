@@ -22,7 +22,7 @@ void metal_gear_game::on_render_world(buz::engine& engine, buz::world_renderer_3
 	// Temporary overview camera, until the follow camera exists
 	const buz::vec2 size = engine.get_window().get_size();
 	const float aspect = size.y > 0.0f ? size.x / size.y : 1.0f;
-	const buz::mat4 view = glm::lookAtRH(buz::vec3(25.0f, 40.0f, 25.0f), buz::vec3(0.0f), buz::vec3(0.0f, 1.0f, 0.0f));
+	const buz::mat4 view = glm::lookAtRH(buz::vec3(0.0f, 42.0f, 6.0f), buz::vec3(0.0f), buz::vec3(0.0f, 1.0f, 0.0f));
 	const buz::mat4 projection = glm::perspectiveRH_ZO(glm::radians(60.0f), aspect, 0.1f, 200.0f);
 	world.set_camera(view, projection);
 
