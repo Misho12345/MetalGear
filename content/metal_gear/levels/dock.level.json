@@ -1,0 +1,34 @@
+{
+  "scene": "metal_gear/dock/dock.scene.json",
+  "scene_scale": 0.1,
+
+  "solid_groups": [
+    "dock_main/crates",
+    "dock_main/boxes",
+    "dock_main/big_boxes",
+    "dock_main/barrels",
+    "dock_main/forklift",
+    "dock_main/pipes",
+    "dock_main/railings",
+    "dock_main/top/elevator_shaft"
+  ],
+
+  "walls": [
+    { "name": "west, front", "center": [-9.5, 1.5, -4.5], "size": [1.0, 3.0, 11.0] },
+    { "name": "west, step in", "center": [-8.0, 1.5, -10.0], "size": [3.0, 3.0, 1.0] },
+    { "name": "west, back", "center": [-7.0, 1.5, -19.0], "size": [1.0, 3.0, 18.0] },
+    { "name": "west, beside the elevator", "center": [-4.5, 1.5, -25.75], "size": [5.0, 3.0, 4.5] },
+    { "name": "east", "center": [9.0, 1.5, -13.5], "size": [1.0, 3.0, 29.0] },
+    { "name": "north", "center": [-0.25, 1.5, -27.5], "size": [19.5, 3.0, 1.0] },
+    { "name": "south (stairs down to the water, closed for now)", "center": [-0.25, 1.5, 0.5], "size": [19.5, 3.0, 1.0] }
+  ],
+
+  "snake_start": { "position": [0.5, 0.0, -2.0], "yaw_degrees": 180 },
+
+  "exit": { "center": [1.0, 0.9, -26.3], "size": [2.0, 1.8, 1.2] },
+
+  "patrols": [
+    { "name": "guard_a", "points": [[0.5, 0.0, -9.0], [0.5, 0.0, -24.0]] },
+    { "name": "guard_b", "points": [[-5.8, 0.0, -8.6], [7.5, 0.0, -8.6], [7.5, 0.0, -15.75], [-5.8, 0.0, -15.75]] }
+  ]
+}
