@@ -1,0 +1,20 @@
+{
+  "snake": {
+    "walk_speed": 2.5,
+    "turn_speed_degrees": 720,
+    "radius": 0.3,
+    "height": 1.8
+  },
+  "guard": {
+    "walk_speed": 1.5,
+    "turn_speed_degrees": 270,
+    "view_distance": 8.0,
+    "view_half_angle_degrees": 30
+  },
+  "camera": {
+    "height": 11.0,
+    "distance": 5.0,
+    "field_of_view_degrees": 45,
+    "follow_sharpness": 6.0
+  }
+}
