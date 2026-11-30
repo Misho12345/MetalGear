@@ -75,6 +75,9 @@ void metal_gear_game::on_render_world(buz::engine& engine, buz::world_renderer_3
 
 	m_level.draw(world);
 	m_snake.draw(world);
+
+	m_level.draw_debug(world);
+	m_snake.draw_debug(world);
 }
 
 void metal_gear_game::on_render_screen(buz::engine& /*engine*/, buz::screen_renderer& screen)
