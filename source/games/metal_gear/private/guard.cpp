@@ -1,0 +1,106 @@
+#include "guard.h"
+
+#include "facing.h"
+
+#include "core/assert.h"
+#include "renderer_3d/debug_draw.h"
+#include "renderer_3d/material.h"
+#include "renderer_3d/world_renderer_3d.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace
+{
+	// Closer than this to a route point counts as being on it
+	constexpr float k_arrive_distance = 0.05f;
+
+	// He walks once he faces the next point to within this angle, and turns on the spot otherwise
+	const float k_walk_within_cos = std::cos(buz::radians(5.0f));
+
+	constexpr float k_height = 1.8f;
+
+	const buz::color k_facing_color = { 1.0f, 0.3f, 0.3f, 1.0f };
+	const buz::material k_greybox_look = { { 0.36f, 0.45f, 0.30f, 1.0f }, {}, buz::lighting::yes };
+
+	buz::vec3 on_ground(const buz::vec3 v)
+	{
+		return { v.x, 0.0f, v.z };
+	}
+}
+
+guard::guard(const guard_settings& settings, const patrol_route& route)
+	: m_settings(settings)
+	, m_route(route.points)
+	, m_position(route.points.empty() ? buz::vec3(0.0f) : route.points.front())
+{
+	BUZ_ASSERT_MSG(!m_route.empty(), "Patrol route \"{}\" has no points", route.name);
+
+	if (m_route.size() >= 2)
+	{
+		m_target_index = 1;
+		const buz::vec3 to_second = on_ground(m_route[1] - m_route[0]);
+		if (buz::dot(to_second, to_second) > 0.0f)
+		{
+			m_yaw = yaw_of(to_second);
+		}
+	}
+}
+
+void guard::update(const float delta_seconds)
+{
+	if (m_route.size() < 2)
+	{
+		return; // a route of one point: he stands guard there
+	}
+
+	buz::vec3 to_target = on_ground(get_target() - m_position);
+	float distance = buz::length(to_target);
+	if (distance < k_arrive_distance)
+	{
+		m_target_index = (m_target_index + 1) % m_route.size();
+		to_target = on_ground(get_target() - m_position);
+		distance = buz::length(to_target);
+		if (distance < k_arrive_distance)
+		{
+			return; // two route points on top of each other
+		}
+	}
+
+	const buz::vec3 direction = to_target / distance;
+	m_yaw = turn_towards_direction(m_yaw, direction, m_settings.turn_speed * delta_seconds);
+
+	if (buz::dot(direction_of(m_yaw), direction) < k_walk_within_cos)
+	{
+		return;
+	}
+
+	const float step = m_settings.walk_speed * delta_seconds;
+	m_position += direction * step;
+}
+
+void guard::draw(buz::world_renderer_3d& world) const
+{
+	world.draw_cylinder(m_position + buz::vec3(0.0f, 0.5f * k_height, 0.0f), { 0.6f, k_height, 0.6f }, k_greybox_look);
+}
+
+void guard::draw_debug(buz::world_renderer_3d& world) const
+{
+	const buz::vec3 chest = m_position + buz::vec3(0.0f, 1.2f, 0.0f);
+	buz::debug_draw::line(world, chest, chest + direction_of(m_yaw), k_facing_color);
+}
+
+buz::vec3 guard::get_position() const
+{
+	return m_position;
+}
+
+float guard::get_yaw() const
+{
+	return m_yaw;
+}
+
+const buz::vec3& guard::get_target() const
+{
+	return m_route[m_target_index];
+}
