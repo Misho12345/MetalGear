@@ -75,7 +75,8 @@ void guard::update(const float delta_seconds)
 		return;
 	}
 
-	const float step = m_settings.walk_speed * delta_seconds;
+	// Never past the point: at low frame rates one step could be longer than what's left
+	const float step = std::min(m_settings.walk_speed * delta_seconds, distance);
 	m_position += direction * step;
 }
 
