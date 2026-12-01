@@ -3,11 +3,14 @@
 #include "asset_cache.h"
 #include "follow_camera.h"
 #include "game_settings.h"
+#include "guard.h"
 #include "level.h"
 #include "snake.h"
 
 #include "game_framework/game_3d.h"
 #include "renderer_2d/font.h"
+
+#include <vector>
 
 class metal_gear_game final : public buz::game_3d
 {
@@ -27,4 +30,5 @@ private:
 	level m_level;
 	follow_camera m_camera;
 	snake m_snake;
+	std::vector<guard> m_guards;
 };

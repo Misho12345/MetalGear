@@ -8,6 +8,7 @@
 #include "renderer_2d/screen_renderer.h"
 #include "renderer_3d/world_renderer_3d.h"
 
+#include <algorithm>
 #include <format>
 #include <optional>
 #include <utility>
@@ -58,12 +59,24 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 	, m_snake(m_settings.snake, m_level.get_snake_start())
 {
 	m_font.atlas = buz::load_texture(engine, "shared/fonts/font_8x8.png");
+
+	for (const patrol_route& route : m_level.get_patrols())
+	{
+		if (!route.points.empty())
+		{
+			m_guards.emplace_back(m_settings.guard, route);
+		}
+	}
 }
 
 void metal_gear_game::on_update(buz::engine& engine, const float delta_seconds)
 {
 	const buz::vec3 move_direction = read_move_direction(engine.get_input(), m_camera);
 	m_snake.update(move_direction, m_level.get_colliders(), delta_seconds);
+	for (guard& each_guard : m_guards)
+	{
+		each_guard.update(delta_seconds);
+	}
 	m_camera.update(m_snake.get_position(), delta_seconds);
 }
 
@@ -75,9 +88,17 @@ void metal_gear_game::on_render_world(buz::engine& engine, buz::world_renderer_3
 
 	m_level.draw(world);
 	m_snake.draw(world);
+	for (const guard& each_guard : m_guards)
+	{
+		each_guard.draw(world);
+	}
 
 	m_level.draw_debug(world);
 	m_snake.draw_debug(world);
+	for (const guard& each_guard : m_guards)
+	{
+		each_guard.draw_debug(world);
+	}
 }
 
 void metal_gear_game::on_render_screen(buz::engine& /*engine*/, buz::screen_renderer& screen)
