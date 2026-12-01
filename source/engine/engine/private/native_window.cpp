@@ -40,9 +40,12 @@ namespace buz
 			return false;
 		}
 
-		// Fixed size: the window has no resize border, so the swap chain
-		// never has to be resized. A Vulkan swap chain needs a window SDL
-		// prepared for it (DirectX needs nothing special).
+		// Direct3D 12 and Vulkan windows have a fixed size (no resize border),
+		// so their swap chains never have to be resized. A Vulkan swap chain
+		// needs a window SDL prepared for it (DirectX needs nothing special).
+		// An OpenGL window can be resized and maximized: OpenGL resizes the
+		// window's buffers itself, and the device picks up the new size at
+		// the start of every frame.
 		SDL_WindowFlags flags = 0;
 		if (graphics == window_graphics::vulkan)
 		{
@@ -70,7 +73,7 @@ namespace buz
 			SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
 			SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
 			SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-			flags = SDL_WINDOW_OPENGL;
+			flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
 		}
 
 		m_window = SDL_CreateWindow(title.c_str(), static_cast<int>(width), static_cast<int>(height), flags);
@@ -92,13 +95,28 @@ namespace buz
 	//--------------------------------------------------------------
 	uint32_t native_window::get_width() const
 	{
-		return m_width;
+		return get_pixel_size().first;
 	}
 
 	//--------------------------------------------------------------
 	uint32_t native_window::get_height() const
 	{
-		return m_height;
+		return get_pixel_size().second;
+	}
+
+	//--------------------------------------------------------------
+	std::pair<uint32_t, uint32_t> native_window::get_pixel_size() const
+	{
+		// A resizable window can change size between frames. A minimized
+		// window may report nothing (0 x 0), which would make an aspect
+		// ratio of 0 / 0, so the size it was created with stands in then.
+		int width = 0;
+		int height = 0;
+		if (m_window == nullptr || !SDL_GetWindowSizeInPixels(m_window, &width, &height) || width <= 0 || height <= 0)
+		{
+			return { m_width, m_height };
+		}
+		return { static_cast<uint32_t>(width), static_cast<uint32_t>(height) };
 	}
 
 	//--------------------------------------------------------------

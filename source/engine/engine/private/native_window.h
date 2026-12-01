@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 
 // Defined in SDL3/SDL_video.h; only the engine and the graphics backends
 // need its contents.
@@ -48,7 +49,8 @@ namespace buz
 		SDL_Window* get_sdl_window() const;
 
 		//----------------------------------------------------------
-		/// @brief Returns the width of the drawable area in pixels.
+		/// @brief Returns the width of the drawable area in pixels. An
+		/// OpenGL window can be resized, so this can change between frames.
 		uint32_t get_width() const;
 
 		//----------------------------------------------------------
@@ -69,9 +71,14 @@ namespace buz
 		bool is_cursor_locked() const;
 
 	private:
+		//----------------------------------------------------------
+		/// @brief The drawable area's current width and height in pixels;
+		/// the size the window was created with while it has none (minimized).
+		std::pair<uint32_t, uint32_t> get_pixel_size() const;
+
 		SDL_Window* m_window; // owned: destroyed with the window; nullptr until initialize
 
-		uint32_t m_width;  // of the drawable area, in pixels
-		uint32_t m_height; // of the drawable area, in pixels
+		uint32_t m_width;  // of the drawable area when created, in pixels
+		uint32_t m_height; // of the drawable area when created, in pixels
 	};
 }

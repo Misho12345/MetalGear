@@ -369,6 +369,17 @@ namespace buz::rhi
 		BUZ_GL_CALL(glBindBuffer(GL_ARRAY_BUFFER, m_scratch_buffer));
 		BUZ_GL_CALL(glBufferData(GL_ARRAY_BUFFER, k_frame_scratch_size, nullptr, GL_STREAM_DRAW));
 
+		// The window can be resized (or maximized) between frames; OpenGL
+		// resizes its buffers itself, so only the size drawn to follows.
+		// A minimized window has no size (0 x 0) and keeps the last one.
+		int window_width = 0;
+		int window_height = 0;
+		if (SDL_GetWindowSizeInPixels(m_window, &window_width, &window_height) && window_width > 0 && window_height > 0)
+		{
+			m_width = static_cast<uint32_t>(window_width);
+			m_height = static_cast<uint32_t>(window_height);
+		}
+
 		BUZ_GL_CALL(glViewport(0, 0, static_cast<GLsizei>(m_width), static_cast<GLsizei>(m_height)));
 
 		// Clearing respects the depth write mask the last pipeline left

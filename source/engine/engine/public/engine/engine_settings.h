@@ -80,8 +80,10 @@ namespace buz
 	/// warning, so a typo is reported instead of being ignored.
 	struct engine_settings
 	{
-		/// @brief Width of the window's drawable area in pixels. The window
-		/// cannot be resized once it is open.
+		/// @brief Width of the window's drawable area in pixels when it
+		/// opens. With OpenGL the window can then be resized and maximized
+		/// (read the current size with window::get_size every frame); with
+		/// Direct3D 12 and Vulkan it keeps this size.
 		uint32_t window_width = 1280;
 
 		/// @brief Height of the window's drawable area in pixels.
