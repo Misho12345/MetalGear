@@ -20,3 +20,12 @@
 // Turns from `yaw` towards `target_yaw` the shortest way round, by at most
 // `max_step` (radians, >= 0). Returns the new yaw, wrapped into [-pi, pi).
 [[nodiscard]] float turn_towards(float yaw, float target_yaw, float max_step);
+
+// Turns from `yaw` towards facing `target_direction` (its y is ignored) by at
+// most `max_step` (radians, >= 0), the shortest way round. The way to turn
+// comes from the cross product: forward x target points up (+y) when the
+// target is to the left (counter-clockwise seen from above, so the yaw grows)
+// and down when it is to the right. How far comes from the dot product: the
+// angle between two unit vectors is acos(dot). Returns the new yaw, wrapped
+// into [-pi, pi). `target_direction` must not be vertical or zero.
+[[nodiscard]] float turn_towards_direction(float yaw, buz::vec3 target_direction, float max_step);
