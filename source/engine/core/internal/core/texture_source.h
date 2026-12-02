@@ -13,7 +13,7 @@ namespace buz
 	/// the image.
 	struct texture_source
 	{
-		uint64_t hash = 0; // of the image's bytes; never 0
+		uint64_t hash = 0; // hash_bytes of the path for an image file, of the encoded image for an image inside a model; never 0
 		std::string what;  // for messages
 		std::string path;  // the image file, relative to the content folder; empty for an image inside a model
 
@@ -24,7 +24,7 @@ namespace buz
 	};
 
 	//--------------------------------------------------------------
-	/// @brief The hash texture ids compare images by: 64 bit FNV-1a over
-	/// the encoded bytes. Never 0, which stands for no image.
-	uint64_t hash_image_bytes(std::span<const uint8_t> bytes);
+	/// @brief The hash texture ids compare images by: 64 bit FNV-1a. Never
+	/// 0, which stands for no image.
+	uint64_t hash_bytes(std::span<const uint8_t> bytes);
 }

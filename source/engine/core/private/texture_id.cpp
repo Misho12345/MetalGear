@@ -1,17 +1,16 @@
 #include "core/texture_id.h"
 
-#include "core/paths.h"
+#include "core/filesystem.h"
 #include "core/texture_source.h"
 
-#include <fstream>
-#include <iterator>
-#include <vector>
+#include <span>
+#include <string>
 
 namespace
 {
 	//--------------------------------------------------------------
-	/// @brief The hash ids are compared by; 0 for no image, which no
-	/// image's bytes hash to.
+	/// @brief The hash ids are compared by; 0 for no image, which
+	/// hash_bytes never returns.
 	uint64_t get_hash(const buz::texture_source* source)
 	{
 		return source != nullptr ? source->hash : 0;
@@ -21,7 +20,7 @@ namespace
 namespace buz
 {
 	//--------------------------------------------------------------
-	uint64_t hash_image_bytes(std::span<const uint8_t> bytes)
+	uint64_t hash_bytes(std::span<const uint8_t> bytes)
 	{
 		uint64_t hash = 14695981039346656037ull;
 		for (const uint8_t byte : bytes)
@@ -37,21 +36,18 @@ namespace buz
 	//--------------------------------------------------------------
 	texture_id::texture_id(std::string_view content_relative_path)
 	{
-		auto source = std::make_shared<texture_source>();
-		source->what = std::string(content_relative_path);
-		source->path = source->what;
+		// An image file is compared by its path, so the id never opens the
+		// file and load_texture is the only read. The path is normalized
+		// first, so "a/./b.png" and "a/b.png" give equal ids
+		const fs::path written(std::u8string(content_relative_path.begin(), content_relative_path.end()));
+		const std::u8string normalized = written.lexically_normal().generic_u8string();
 
-		std::vector<uint8_t> bytes;
-		std::ifstream file(paths::get_content_path(content_relative_path), std::ios::binary);
-		if (file)
-		{
-			bytes.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
-		}
-		if (bytes.empty())
-		{
-			bytes.assign(content_relative_path.begin(), content_relative_path.end());
-		}
-		source->hash = hash_image_bytes(bytes);
+		auto source = std::make_shared<texture_source>();
+		source->path = std::string(normalized.begin(), normalized.end());
+		source->what = source->path;
+		// reinterpret_cast: the path's characters are hashed as bytes
+		const std::span<const uint8_t> path_bytes(reinterpret_cast<const uint8_t*>(source->path.data()), source->path.size());
+		source->hash = hash_bytes(path_bytes);
 		m_source = std::move(source);
 	}
 
