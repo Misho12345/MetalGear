@@ -175,6 +175,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a1f6ff6e0032592a44ab4f851f074295e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws a mesh in its material's plain color, untextured.  <br /></td></tr>
 <tr class="memitem:afe72e74f64208199f02d1ea094e0d35e" id="r_afe72e74f64208199f02d1ea094e0d35e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afe72e74f64208199f02d1ea094e0d35e">draw</a> (const <a class="el" href="classbuz_1_1mesh.html">mesh</a> &amp;shape, const <a class="el" href="structbuz_1_1material.html">material</a> &amp;look, const <a class="el" href="classbuz_1_1texture.html">texture</a> &amp;surface, const <a class="el" href="namespacebuz.html#acdb2c70a0426fc209337d5bcdf33333c">mat4</a> &amp;transform)</td></tr>
 <tr class="memdesc:afe72e74f64208199f02d1ea094e0d35e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws a mesh with a texture, times the material's color. The material only names its image (<a class="el" href="structbuz_1_1material.html#a4aa160c72b41cdb9711dbc6924c56a60" title="The image the texture shows; none means the plain color. A model&#39;s materials name the image in the fi...">material::base_texture</a>); loading that image is yours (<a class="el" href="namespacebuz.html#adaaa5d1dbfafef1c606ffcca29bb1bec" title="Loads the image a material names, an image file or one inside a model file:">buz::load_texture</a>), and this draws with the texture you hand it.  <br /></td></tr>
+<tr class="memitem:a3bbfe7b16513952e64edec86cae63f9b" id="r_a3bbfe7b16513952e64edec86cae63f9b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3bbfe7b16513952e64edec86cae63f9b">draw</a> (const <a class="el" href="structbuz_1_1model.html">model</a> &amp;shapes, std::span&lt; const <a class="el" href="classbuz_1_1texture.html">texture</a> *const &gt; node_textures, std::span&lt; const <a class="el" href="namespacebuz.html#acdb2c70a0426fc209337d5bcdf33333c">mat4</a> &gt; node_world_transforms)</td></tr>
+<tr class="memdesc:a3bbfe7b16513952e64edec86cae63f9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws every node of a model that has a mesh, each with its own material, where you placed it. Working out those places (a pose, each node times its parent) is yours to do.  <br /></td></tr>
 <tr class="memitem:ad82cda962d7c46dd474b6e3d31df4059" id="r_ad82cda962d7c46dd474b6e3d31df4059"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad82cda962d7c46dd474b6e3d31df4059">draw_box</a> (<a class="el" href="namespacebuz.html#aa15b1d11eb74450ffdda877acb81cb1c">vec3</a> position, <a class="el" href="namespacebuz.html#aa15b1d11eb74450ffdda877acb81cb1c">vec3</a> size, const <a class="el" href="structbuz_1_1material.html">material</a> &amp;look)</td></tr>
 <tr class="memdesc:ad82cda962d7c46dd474b6e3d31df4059"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws a box. Handy for greyboxing a level.  <br /></td></tr>
 <tr class="memitem:a7a3994e6690a897e034a55ef21f2f0ab" id="r_a7a3994e6690a897e034a55ef21f2f0ab"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7a3994e6690a897e034a55ef21f2f0ab">draw_sphere</a> (<a class="el" href="namespacebuz.html#aa15b1d11eb74450ffdda877acb81cb1c">vec3</a> position, <a class="el" href="namespacebuz.html#aa15b1d11eb74450ffdda877acb81cb1c">vec3</a> size, const <a class="el" href="structbuz_1_1material.html">material</a> &amp;look)</td></tr>
@@ -206,12 +208,12 @@ Public Member Functions</h2></td></tr>
 <div class="line">    world.<a class="code hl_function" href="#a1f6ff6e0032592a44ab4f851f074295e">draw</a>(*m_snake_mesh, m_snake_material, *m_snake_texture, m_snake_transform);</div>
 <div class="line">}</div>
 <div class="ttc" id="aclassbuz_1_1engine_html"><div class="ttname"><a href="classbuz_1_1engine.html">buz::engine</a></div><div class="ttdoc">Owns all engine systems and runs the main loop.</div><div class="ttdef"><b>Definition</b> <a href="engine_8h_source.html#l00036">engine.h:37</a></div></div>
-<div class="ttc" id="aclassbuz_1_1world__renderer__3d_html"><div class="ttname"><a href="classbuz_1_1world__renderer__3d.html">buz::world_renderer_3d</a></div><div class="ttdoc">Draws the 3D game world, through a camera.</div><div class="ttdef"><b>Definition</b> <a href="world__renderer__3d_8h_source.html#l00066">world_renderer_3d.h:67</a></div></div>
+<div class="ttc" id="aclassbuz_1_1world__renderer__3d_html"><div class="ttname"><a href="classbuz_1_1world__renderer__3d.html">buz::world_renderer_3d</a></div><div class="ttdoc">Draws the 3D game world, through a camera.</div><div class="ttdef"><b>Definition</b> <a href="world__renderer__3d_8h_source.html#l00067">world_renderer_3d.h:68</a></div></div>
 <div class="ttc" id="aclassbuz_1_1world__renderer__3d_html_a1f6ff6e0032592a44ab4f851f074295e"><div class="ttname"><a href="#a1f6ff6e0032592a44ab4f851f074295e">buz::world_renderer_3d::draw</a></div><div class="ttdeci">void draw(const mesh &amp;shape, const material &amp;look, const mat4 &amp;transform)</div><div class="ttdoc">Draws a mesh in its material&#39;s plain color, untextured.</div></div>
 <div class="ttc" id="aclassbuz_1_1world__renderer__3d_html_ad82cda962d7c46dd474b6e3d31df4059"><div class="ttname"><a href="#ad82cda962d7c46dd474b6e3d31df4059">buz::world_renderer_3d::draw_box</a></div><div class="ttdeci">void draw_box(vec3 position, vec3 size, const material &amp;look)</div><div class="ttdoc">Draws a box. Handy for greyboxing a level.</div></div>
 </div><!-- fragment --><p>Until your game sets a camera, the world is seen from a fixed spot up, behind and to the side of the origin, looking at it. </p>
 
-<p class="definition">Definition at line <a class="el" href="world__renderer__3d_8h_source.html#l00066">66</a> of file <a class="el" href="world__renderer__3d_8h_source.html">world_renderer_3d.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="world__renderer__3d_8h_source.html#l00067">67</a> of file <a class="el" href="world__renderer__3d_8h_source.html">world_renderer_3d.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a192ebc2c41c9cfb407a5154a86f262ae" name="a192ebc2c41c9cfb407a5154a86f262ae"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a192ebc2c41c9cfb407a5154a86f262ae">&#9670;&#160;</a></span>world_renderer_3d() <span class="overload">[1/2]</span></h2>
@@ -345,7 +347,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="a1f6ff6e0032592a44ab4f851f074295e" name="a1f6ff6e0032592a44ab4f851f074295e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1f6ff6e0032592a44ab4f851f074295e">&#9670;&#160;</a></span>draw() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1f6ff6e0032592a44ab4f851f074295e">&#9670;&#160;</a></span>draw() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -381,7 +383,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="afe72e74f64208199f02d1ea094e0d35e" name="afe72e74f64208199f02d1ea094e0d35e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afe72e74f64208199f02d1ea094e0d35e">&#9670;&#160;</a></span>draw() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afe72e74f64208199f02d1ea094e0d35e">&#9670;&#160;</a></span>draw() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -416,6 +418,42 @@ Public Member Functions</h2></td></tr>
     <tr><td class="paramname">look</td><td>Its material. </td></tr>
     <tr><td class="paramname">surface</td><td>The texture. </td></tr>
     <tr><td class="paramname">transform</td><td>Where it is: object space to world space. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a3bbfe7b16513952e64edec86cae63f9b" name="a3bbfe7b16513952e64edec86cae63f9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3bbfe7b16513952e64edec86cae63f9b">&#9670;&#160;</a></span>draw() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void buz::world_renderer_3d::draw </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structbuz_1_1model.html">model</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>shapes</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="classbuz_1_1texture.html">texture</a> *const &gt;</td>          <td class="paramname"><span class="paramname"><em>node_textures</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespacebuz.html#acdb2c70a0426fc209337d5bcdf33333c">mat4</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>node_world_transforms</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Draws every node of a model that has a mesh, each with its own material, where you placed it. Working out those places (a pose, each node times its parent) is yours to do. </p>
+<p>A model loaded with rigid skinning (<a class="el" href="structbuz_1_1model__import__options.html#aaaf0322df7730fd08e70ca51ec2b6812" title="Reads each skinned mesh as a rigid part: it hangs under one bone, in that bone&#39;s space,...">model_import_options::skinning</a>) only stays closed at its joints when drawn this way: the seam vertices of a part (<a class="el" href="structbuz_1_1mesh__vertex.html#a0c578645790752e9eca9772700c6c6ce" title="Yes for a corner on the seam of a rigidly skinned part. The part&#39;s node hangs under its bone,...">mesh_vertex::follows_parent</a>) move with the parent of the bone the part hangs under. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">shapes</td><td>The model. </td></tr>
+    <tr><td class="paramname">node_textures</td><td>A texture per node, in the order of <a class="el" href="structbuz_1_1model.html#ac38b4b29240ab8459768f17920a85d79" title="Every node; parents always come before their children.">model::nodes</a>; nullptr draws that node in its material's plain color. </td></tr>
+    <tr><td class="paramname">node_world_transforms</td><td>Where each node is, object space to world space, in the order of <a class="el" href="structbuz_1_1model.html#ac38b4b29240ab8459768f17920a85d79" title="Every node; parents always come before their children.">model::nodes</a>. </td></tr>
   </table>
   </dd>
 </dl>

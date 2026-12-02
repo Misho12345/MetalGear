@@ -85,14 +85,14 @@
 draw(model, pose, placement):
     work out the world transforms
     draw every node that has a shape, with its look, its texture and its world transform</code></pre></figure>
-<p>A node&#x27;s look names its texture but doesn&#x27;t hold it, so load the textures once, when you load the model, as <a href="models.html">Models</a> shows. A node drawn without a texture shows the plain color of its look.</p>
+<p>A node&#x27;s look names its texture but doesn&#x27;t hold it, so load the textures once, when you load the model, as <a href="models.html">Models</a> shows. A node drawn without a texture shows the plain color of its look. Draw a model loaded with rigid skinning by handing all its world transforms to the model draw at once instead of node by node, because only that draw keeps its joints closed (see <a href="models.html">Models</a>).</p>
 <p>Questions to answer before you write it:</p>
 <ul>
 <li><strong>The local matrix.</strong> A node transform holds a translation, a rotation and a scale. In which order should they act on a vertex? With glm&#x27;s column vectors (<code>v&#x27; = M * v</code>), in which order do you multiply the three matrices to get that?</li>
 <li><strong>Combining.</strong> Is a node&#x27;s world transform <code>parent * local</code> or <code>local * parent</code>? Test your answer on the head: it should move when the torso turns, not the other way around.</li>
 <li><strong>Storage.</strong> Where do you keep the world transforms during the loop, so a child can read its parent&#x27;s?</li>
 </ul>
-<p><strong>Check:</strong> Draw the model in its rest pose, then draw frame 0 of a clip. Make sure every part is in the right place before adding playback.</p>
+<p><strong>Check:</strong> Draw the model in its rest pose, then draw frame 0 of a clip. Make sure every part is in the right place, and that no joint opens up in frame 0, before adding playback.</p>
 <h2 id="step-2-calculate-the-pose-between-two-frames">Step 2: calculate the pose between two frames<a class="anchor" href="#step-2-calculate-the-pose-between-two-frames" aria-label="Link to this section">#</a></h2>
 <p>Playback time will often fall between stored frames. For example, at 30 frames per second, a time of 0.25 seconds corresponds to frame 7.5. That is halfway between frames 7 and 8.</p>
 <p>To find the pose at that time, interpolate between those two frames. Do this for every node: blend its translation and scale with <code>lerp</code>, and its quaternion rotation with <code>glm::slerp</code>.</p>

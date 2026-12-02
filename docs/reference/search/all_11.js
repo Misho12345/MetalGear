@@ -17,7 +17,8 @@ var searchData=
   ['renderer_5f2d_2eh_14',['renderer_2d.h',['../renderer__2d_8h.html',1,'']]],
   ['reset_15',['reset',['../classbuz_1_1timer.html#aed1000454aac672e23161139fb929df2',1,'buz::timer']]],
   ['right_16',['right',['../namespacebuz.html#a5f8814179d73e55467bf33039e0bd9caa7c4f29407893c334a6cb7a87bf045c0d',1,'buz::right'],['../namespacebuz.html#aa745fefb0075db943ff9015d5998caf9a7c4f29407893c334a6cb7a87bf045c0d',1,'buz::right']]],
-  ['rotation_17',['rotation',['../structbuz_1_1node__transform.html#a687d53267c912529572d3cfab58426db',1,'buz::node_transform']]],
-  ['rotation_5fradians_18',['rotation_radians',['../structbuz_1_1sprite__instance.html#a2bb9a8d79dd74d2f5eacfab47bb7b978',1,'buz::sprite_instance']]],
-  ['run_19',['run',['../classbuz_1_1engine.html#acd9632a8154e3ecaced1689f81c3ca5e',1,'buz::engine']]]
+  ['rigid_5fskinning_17',['rigid_skinning',['../namespacebuz.html#a5c04de1650783f566f7a4c3a7f33807f',1,'buz']]],
+  ['rotation_18',['rotation',['../structbuz_1_1node__transform.html#a687d53267c912529572d3cfab58426db',1,'buz::node_transform']]],
+  ['rotation_5fradians_19',['rotation_radians',['../structbuz_1_1sprite__instance.html#a2bb9a8d79dd74d2f5eacfab47bb7b978',1,'buz::sprite_instance']]],
+  ['run_20',['run',['../classbuz_1_1engine.html#acd9632a8154e3ecaced1689f81c3ca5e',1,'buz::engine']]]
 ];

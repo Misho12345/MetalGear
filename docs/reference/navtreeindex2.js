@@ -1,5 +1,9 @@
 var NAVTREEINDEX2 =
 {
+"namespacebuz_1_1fs.html#a4562e5879b695c115f7e628e8a113c96":[1,0,0,1,1],
+"namespacebuz_1_1fs.html#a5ead0f67c0ec3506c29141da1b0c8873":[1,0,0,1,2],
+"namespacebuz_1_1fs.html#a612ffcca1954948f39f8b99ab87860ae":[1,0,0,1,3],
+"namespacebuz_1_1fs.html#ae7dbc94022c491004fc7a011a04c8498":[1,0,0,1,0],
 "namespacebuz_1_1internal.html":[1,0,0,2],
 "namespacebuz_1_1internal.html#a1af4776271a7f34b207955b64c212b8f":[1,0,0,2,1],
 "namespacebuz_1_1internal.html#aa1ed8d3491e89cab63b7dd3500ef7fec":[1,0,0,2,0],
@@ -147,6 +151,8 @@ var NAVTREEINDEX2 =
 "structbuz_1_1mesh__vertex.html#a03cf02c8327e5986e98586f72fea0c2a":[2,0,0,16,1],
 "structbuz_1_1mesh__vertex.html#a06eac034667786533f47263cd1deecfb":[1,0,0,21,0],
 "structbuz_1_1mesh__vertex.html#a06eac034667786533f47263cd1deecfb":[2,0,0,16,0],
+"structbuz_1_1mesh__vertex.html#a0c578645790752e9eca9772700c6c6ce":[1,0,0,21,3],
+"structbuz_1_1mesh__vertex.html#a0c578645790752e9eca9772700c6c6ce":[2,0,0,16,3],
 "structbuz_1_1mesh__vertex.html#a46cb9a6a23cd0d142d57b93be568ff91":[1,0,0,21,2],
 "structbuz_1_1mesh__vertex.html#a46cb9a6a23cd0d142d57b93be568ff91":[2,0,0,16,2],
 "structbuz_1_1model.html":[1,0,0,22],
@@ -173,6 +179,8 @@ var NAVTREEINDEX2 =
 "structbuz_1_1model__import__options.html#a17ccf09e6c5a158ef110f0bad61d285f":[2,0,0,19,1],
 "structbuz_1_1model__import__options.html#a2fc4ac7304d852a7d04a83eb2f8ec07d":[1,0,0,24,0],
 "structbuz_1_1model__import__options.html#a2fc4ac7304d852a7d04a83eb2f8ec07d":[2,0,0,19,0],
+"structbuz_1_1model__import__options.html#aaaf0322df7730fd08e70ca51ec2b6812":[1,0,0,24,2],
+"structbuz_1_1model__import__options.html#aaaf0322df7730fd08e70ca51ec2b6812":[2,0,0,19,2],
 "structbuz_1_1model__node.html":[1,0,0,25],
 "structbuz_1_1model__node.html":[2,0,0,20],
 "structbuz_1_1model__node.html#a1235b53ae0915778d16345425697e37c":[1,0,0,25,0],
@@ -241,13 +249,5 @@ var NAVTREEINDEX2 =
 "structbuz_1_1surface__shading.html#a7d6e44f166c0451ca397268b2036e459":[2,0,0,29,3],
 "structbuz_1_1surface__shading.html#a844e03cd96ad150d41d2e3cd08820b53":[1,0,0,34,0],
 "structbuz_1_1surface__shading.html#a844e03cd96ad150d41d2e3cd08820b53":[2,0,0,29,0],
-"structstd_1_1hash_3_01buz_1_1texture__id_01_4.html":[2,0,1,0],
-"structstd_1_1hash_3_01buz_1_1texture__id_01_4.html#ac5a92d8b1bd5a9a0fdce5318cb4cf798":[2,0,1,0,0],
-"surface__shading_8h.html":[3,0,6,4],
-"surface__shading_8h_source.html":[3,0,6,4],
-"texture_8h.html":[3,0,4,0],
-"texture_8h_source.html":[3,0,4,0],
-"texture__filter_8h.html":[3,0,4,1],
-"texture__filter_8h_source.html":[3,0,4,1],
-"texture__id_8h.html":[3,0,1,11]
+"structstd_1_1hash_3_01buz_1_1texture__id_01_4.html":[2,0,1,0]
 };

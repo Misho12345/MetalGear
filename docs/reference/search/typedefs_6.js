@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['quat_0',['quat',['../namespacebuz.html#a95e4b54601e46076aafabe695750e586',1,'buz']]]
+  ['orient_5fnormals_0',['orient_normals',['../namespacebuz.html#aba0c3958e4dce18994ae00dd6abae984',1,'buz']]]
 ];

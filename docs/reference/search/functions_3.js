@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['draw_0',['draw',['../classbuz_1_1world__renderer__3d.html#a1f6ff6e0032592a44ab4f851f074295e',1,'buz::world_renderer_3d::draw(const mesh &amp;shape, const material &amp;look, const mat4 &amp;transform)'],['../classbuz_1_1world__renderer__3d.html#afe72e74f64208199f02d1ea094e0d35e',1,'buz::world_renderer_3d::draw(const mesh &amp;shape, const material &amp;look, const texture &amp;surface, const mat4 &amp;transform)']]],
+  ['draw_0',['draw',['../classbuz_1_1world__renderer__3d.html#a1f6ff6e0032592a44ab4f851f074295e',1,'buz::world_renderer_3d::draw(const mesh &amp;shape, const material &amp;look, const mat4 &amp;transform)'],['../classbuz_1_1world__renderer__3d.html#afe72e74f64208199f02d1ea094e0d35e',1,'buz::world_renderer_3d::draw(const mesh &amp;shape, const material &amp;look, const texture &amp;surface, const mat4 &amp;transform)'],['../classbuz_1_1world__renderer__3d.html#a3bbfe7b16513952e64edec86cae63f9b',1,'buz::world_renderer_3d::draw(const model &amp;shapes, std::span&lt; const texture *const &gt; node_textures, std::span&lt; const mat4 &gt; node_world_transforms)']]],
   ['draw_5fbox_1',['draw_box',['../classbuz_1_1world__renderer__3d.html#ad82cda962d7c46dd474b6e3d31df4059',1,'buz::world_renderer_3d']]],
   ['draw_5fcircle_2',['draw_circle',['../classbuz_1_1renderer__2d.html#a3ac00fe3a2e551e3884867df0c4b4cc9',1,'buz::renderer_2d']]],
   ['draw_5fcylinder_3',['draw_cylinder',['../classbuz_1_1world__renderer__3d.html#aa2aa45a7734ea25fd0995de01edf9e38',1,'buz::world_renderer_3d']]],

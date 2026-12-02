@@ -7,6 +7,7 @@ var classbuz_1_1world__renderer__3d =
     [ "set_camera", "classbuz_1_1world__renderer__3d.html#aefff566c939852d89f8201d22fd64fdc", null ],
     [ "draw", "classbuz_1_1world__renderer__3d.html#a1f6ff6e0032592a44ab4f851f074295e", null ],
     [ "draw", "classbuz_1_1world__renderer__3d.html#afe72e74f64208199f02d1ea094e0d35e", null ],
+    [ "draw", "classbuz_1_1world__renderer__3d.html#a3bbfe7b16513952e64edec86cae63f9b", null ],
     [ "draw_box", "classbuz_1_1world__renderer__3d.html#ad82cda962d7c46dd474b6e3d31df4059", null ],
     [ "draw_sphere", "classbuz_1_1world__renderer__3d.html#a7a3994e6690a897e034a55ef21f2f0ab", null ],
     [ "draw_plane", "classbuz_1_1world__renderer__3d.html#a6a05420552c8a42c5b432053328e0978", null ],

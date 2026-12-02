@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['stats_5foverlay_0',['stats_overlay',['../namespacebuz.html#a25362f6726dde95aff4935783bc373c5',1,'buz']]]
+  ['quat_0',['quat',['../namespacebuz.html#a95e4b54601e46076aafabe695750e586',1,'buz']]]
 ];

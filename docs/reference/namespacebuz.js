@@ -63,6 +63,7 @@ var namespacebuz =
     [ "mat3", "namespacebuz.html#a36df07fc1a7da05c7c3af9df821841c2", null ],
     [ "mat4", "namespacebuz.html#acdb2c70a0426fc209337d5bcdf33333c", null ],
     [ "quat", "namespacebuz.html#a95e4b54601e46076aafabe695750e586", null ],
+    [ "follows_parent_bone", "namespacebuz.html#a828a929d5055dd00de77c13307234f03", null ],
     [ "looping", "namespacebuz.html#a7979ce3df11878c082d8dea10441d050", null ],
     [ "stats_overlay", "namespacebuz.html#a25362f6726dde95aff4935783bc373c5", null ],
     [ "vsync", "namespacebuz.html#a7b94faab6f142e44c7dcbccdec418e13", null ],
@@ -72,6 +73,7 @@ var namespacebuz =
     [ "debug_lines_view", "namespacebuz.html#a4b609e24fbde408db59f6c05b5bdd6e9", null ],
     [ "orient_normals", "namespacebuz.html#aba0c3958e4dce18994ae00dd6abae984", null ],
     [ "wrap_uvs", "namespacebuz.html#a671bf45b8c0ba3329243cd1c388a597d", null ],
+    [ "rigid_skinning", "namespacebuz.html#a5c04de1650783f566f7a4c3a7f33807f", null ],
     [ "primitive", "namespacebuz.html#a3fa4c973d3126696bc048a313147a0f6", [
       [ "box", "namespacebuz.html#a3fa4c973d3126696bc048a313147a0f6a34be958a921e43d813a2075297d8e862", null ],
       [ "sphere", "namespacebuz.html#a3fa4c973d3126696bc048a313147a0f6a34248a9bfcbd589d9b5fccb6a0ac6963", null ],

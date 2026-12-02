@@ -19,9 +19,11 @@ var searchData=
   ['find_5fclip_16',['find_clip',['../structbuz_1_1model.html#a4a2ed225fdb4aaa575eb8caf1a762220',1,'buz::model']]],
   ['find_5fnode_17',['find_node',['../structbuz_1_1model.html#a9e347310d4e3563d0e6e719a049e2bde',1,'buz::model']]],
   ['first_5fcharacter_18',['first_character',['../structbuz_1_1font.html#a82301b32d21365319151afb8b59f2fd6',1,'buz::font']]],
-  ['font_19',['font',['../structbuz_1_1font.html',1,'buz']]],
-  ['font_2eh_20',['font.h',['../font_8h.html',1,'']]],
-  ['for_20examples_21',['Looking for examples?',['../index.html#autotoc_md0',1,'']]],
-  ['frames_22',['frames',['../structbuz_1_1keyframe__clip.html#a3758286dc9d1bc6e7c8dbe3b01ff2b1c',1,'buz::keyframe_clip']]],
-  ['frames_5fper_5fsecond_23',['frames_per_second',['../structbuz_1_1keyframe__clip.html#aa737ce3e6ba0830cee2f5948a527df14',1,'buz::keyframe_clip']]]
+  ['follows_5fparent_19',['follows_parent',['../structbuz_1_1mesh__vertex.html#a0c578645790752e9eca9772700c6c6ce',1,'buz::mesh_vertex']]],
+  ['follows_5fparent_5fbone_20',['follows_parent_bone',['../namespacebuz.html#a828a929d5055dd00de77c13307234f03',1,'buz']]],
+  ['font_21',['font',['../structbuz_1_1font.html',1,'buz']]],
+  ['font_2eh_22',['font.h',['../font_8h.html',1,'']]],
+  ['for_20examples_23',['Looking for examples?',['../index.html#autotoc_md0',1,'']]],
+  ['frames_24',['frames',['../structbuz_1_1keyframe__clip.html#a3758286dc9d1bc6e7c8dbe3b01ff2b1c',1,'buz::keyframe_clip']]],
+  ['frames_5fper_5fsecond_25',['frames_per_second',['../structbuz_1_1keyframe__clip.html#aa737ce3e6ba0830cee2f5948a527df14',1,'buz::keyframe_clip']]]
 ];

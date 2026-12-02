@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['uvec2_0',['uvec2',['../namespacebuz.html#a3a472797f264553cab08f1822338670d',1,'buz']]]
+  ['rigid_5fskinning_0',['rigid_skinning',['../namespacebuz.html#a5c04de1650783f566f7a4c3a7f33807f',1,'buz']]]
 ];

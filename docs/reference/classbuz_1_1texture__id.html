@@ -177,15 +177,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a6e7bf8187a11a24e627927aa9c3fad48" id="r_a6e7bf8187a11a24e627927aa9c3fad48"><td class="memItemLeft">const texture_source *&#160;</td><td class="memItemRight"><a class="el" href="#a6e7bf8187a11a24e627927aa9c3fad48">get_source</a> () const</td></tr>
 <tr class="memdesc:a6e7bf8187a11a24e627927aa9c3fad48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns where the image comes from, or nullptr for no image. Only the engine can use it: everywhere else texture_source is an incomplete type.  <br /></td></tr>
 <tr class="memitem:a61578944dd601bdc55337245100b1b2e" id="r_a61578944dd601bdc55337245100b1b2e"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a61578944dd601bdc55337245100b1b2e">operator==</a> (const <a class="el" href="#a867e742337a11c27ed2c1b3fea51566a">texture_id</a> &amp;other) const</td></tr>
-<tr class="memdesc:a61578944dd601bdc55337245100b1b2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Equal ids name the same image (the same bytes).  <br /></td></tr>
+<tr class="memdesc:a61578944dd601bdc55337245100b1b2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Equal ids name the same image file, or images inside models with the same bytes.  <br /></td></tr>
 <tr class="memitem:a24a1ec0a94c4f95db0b365f5bd8eed36" id="r_a24a1ec0a94c4f95db0b365f5bd8eed36"><td class="memItemLeft">std::strong_ordering&#160;</td><td class="memItemRight"><a class="el" href="#a24a1ec0a94c4f95db0b365f5bd8eed36">operator&lt;=&gt;</a> (const <a class="el" href="#a867e742337a11c27ed2c1b3fea51566a">texture_id</a> &amp;other) const</td></tr>
 <tr class="memdesc:a24a1ec0a94c4f95db0b365f5bd8eed36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Orders ids, so they can be the key of a std::map.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Names an image without loading it: an image file in the content folder, or an image inside a model file (a .glb carries its textures inside). </p>
-<p><a class="el" href="namespacebuz.html#afee154112127ff889b272636f6b6cf33" title="Reads a glTF model (.gltf or .glb) from the content folder onto the cpu: the nodes with their triangl...">buz::import_model</a> and <a class="el" href="namespacebuz.html#a57c0b073c19408b7c7235a9e24dea3e3" title="Loads a glTF model (.gltf or .glb) from the content folder, with its parts, their hierarchy and its a...">buz::load_model</a> fill a material's base_texture with one; buz::load_texture(engine, id) loads the image it names. Two ids are equal when their images are the same bytes, whatever file they came from: five models sharing one brick texture give five equal ids, so a cache keyed by <a class="el" href="classbuz_1_1texture__id.html" title="Names an image without loading it: an image file in the content folder, or an image inside a model fi...">texture_id</a> loads the bricks once. </p>
+<p><a class="el" href="namespacebuz.html#afee154112127ff889b272636f6b6cf33" title="Reads a glTF model (.gltf or .glb) from the content folder onto the cpu: the nodes with their triangl...">buz::import_model</a> and <a class="el" href="namespacebuz.html#a57c0b073c19408b7c7235a9e24dea3e3" title="Loads a glTF model (.gltf or .glb) from the content folder, with its parts, their hierarchy and its a...">buz::load_model</a> fill a material's base_texture with one; buz::load_texture(engine, id) loads the image it names. Two ids are equal when they name the same image file (the same path), or images inside models with the same bytes: five models that use one brick texture give five equal ids, so a cache keyed by <a class="el" href="classbuz_1_1texture__id.html" title="Names an image without loading it: an image file in the content folder, or an image inside a model fi...">texture_id</a> loads the bricks once. Making an id reads no file. </p>
 
-<p class="definition">Definition at line <a class="el" href="texture__id_8h_source.html#l00039">39</a> of file <a class="el" href="texture__id_8h_source.html">texture_id.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="texture__id_8h_source.html#l00040">40</a> of file <a class="el" href="texture__id_8h_source.html">texture_id.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a867e742337a11c27ed2c1b3fea51566a" name="a867e742337a11c27ed2c1b3fea51566a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a867e742337a11c27ed2c1b3fea51566a">&#9670;&#160;</a></span>texture_id() <span class="overload">[1/3]</span></h2>
@@ -231,8 +231,8 @@ Public Member Functions</h2></td></tr>
 
 <p>Names an image file in the content folder: </p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="classbuz_1_1texture__id.html">buz::texture_id</a> bricks(<span class="stringliteral">&quot;my_game/textures/bricks.png&quot;</span>);</div>
-<div class="ttc" id="aclassbuz_1_1texture__id_html"><div class="ttname"><a href="classbuz_1_1texture__id.html">buz::texture_id</a></div><div class="ttdoc">Names an image without loading it: an image file in the content folder, or an image inside a model fi...</div><div class="ttdef"><b>Definition</b> <a href="texture__id_8h_source.html#l00039">texture_id.h:40</a></div></div>
-</div><!-- fragment --><p> It reads the file to compare it by its bytes, so it equals the id of the same image inside a model. A file that cannot be read is compared by its path, and fails with a message when it is loaded. </p><dl class="params"><dt>Parameters</dt><dd>
+<div class="ttc" id="aclassbuz_1_1texture__id_html"><div class="ttname"><a href="classbuz_1_1texture__id.html">buz::texture_id</a></div><div class="ttdoc">Names an image without loading it: an image file in the content folder, or an image inside a model fi...</div><div class="ttdef"><b>Definition</b> <a href="texture__id_8h_source.html#l00040">texture_id.h:41</a></div></div>
+</div><!-- fragment --><p> It does not open the file: it equals the id of every model that uses the same file, but not the id of a copy of the image inside a .glb. A file that cannot be read fails with a message when it is loaded. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">content_relative_path</td><td>Image file, relative to the content folder, with / between folders. </td></tr>
   </table>
@@ -341,7 +341,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Equal ids name the same image (the same bytes). </p>
+<p>Equal ids name the same image file, or images inside models with the same bytes. </p>
 
 </div>
 </div>

@@ -60,8 +60,8 @@ var NAVTREEINDEX =
 [
 "aabb_8h.html",
 "classbuz_1_1world__renderer__2d.html#a810d2ed9eda5a29f48ddeb2408ee3598",
-"namespacebuz_1_1internal.html",
-"texture__id_8h_source.html"
+"namespacebuz_1_1fs.html#a4562e5879b695c115f7e628e8a113c96",
+"structstd_1_1hash_3_01buz_1_1texture__id_01_4.html#ac5a92d8b1bd5a9a0fdce5318cb4cf798"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

@@ -210,7 +210,7 @@ Classes</h2></td></tr>
 <tr class="memitem:model_5Fdata" id="r_model_5Fdata"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structbuz_1_1model__data.html">model_data</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Everything in a glTF file, on the cpu: what <a class="el" href="#afee154112127ff889b272636f6b6cf33" title="Reads a glTF model (.gltf or .glb) from the content folder onto the cpu: the nodes with their triangl...">buz::import_model</a> reads. Merge, split or change the triangles before you upload them (<a class="el" href="#a49a44ca2da1a0f4f52c7c02f3cb9cddc" title="Makes a mesh from triangles made in code.">buz::create_mesh</a>); <a class="el" href="#a57c0b073c19408b7c7235a9e24dea3e3" title="Loads a glTF model (.gltf or .glb) from the content folder, with its parts, their hierarchy and its a...">buz::load_model</a> uploads every node as it is.  <a href="structbuz_1_1model__data.html#details">More...</a><br /></td></tr>
 <tr class="memitem:model_5Fimport_5Foptions" id="r_model_5Fimport_5Foptions"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structbuz_1_1model__import__options.html">model_import_options</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repairs for models that look right in the viewer they came from but not in the engine, typically files saved out of a web viewer (three.js and the like), which draws both sides of every triangle and repeats textures. Everything is off by default: a model made in Blender needs none of it.  <a href="structbuz_1_1model__import__options.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">How a model is read. Most of it repairs models that look right in the viewer they came from but not in the engine, typically files saved out of a web viewer (three.js and the like), which draws both sides of every triangle and repeats textures. Everything is off by default: a model made in Blender needs none of the repairs.  <a href="structbuz_1_1model__import__options.html#details">More...</a><br /></td></tr>
 <tr class="memitem:model_5Fnode" id="r_model_5Fnode"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structbuz_1_1model__node.html">model_node</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One node of a model, as it was named and placed in Blender.  <a href="structbuz_1_1model__node.html#details">More...</a><br /></td></tr>
 <tr class="memitem:model_5Fnode_5Fdata" id="r_model_5Fnode_5Fdata"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structbuz_1_1model__node__data.html">model_node_data</a></td></tr>
@@ -256,6 +256,8 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a36df07fc1a7da05c7c3af9df821841c2" id="r_a36df07fc1a7da05c7c3af9df821841c2"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a36df07fc1a7da05c7c3af9df821841c2">mat3</a> = glm::mat3</td></tr>
 <tr class="memitem:acdb2c70a0426fc209337d5bcdf33333c" id="r_acdb2c70a0426fc209337d5bcdf33333c"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#acdb2c70a0426fc209337d5bcdf33333c">mat4</a> = glm::mat4</td></tr>
 <tr class="memitem:a95e4b54601e46076aafabe695750e586" id="r_a95e4b54601e46076aafabe695750e586"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a95e4b54601e46076aafabe695750e586">quat</a> = glm::quat</td></tr>
+<tr class="memitem:a828a929d5055dd00de77c13307234f03" id="r_a828a929d5055dd00de77c13307234f03"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a828a929d5055dd00de77c13307234f03">follows_parent_bone</a> = utl::yes_no_t&lt;struct follows_parent_bone_tag&gt;</td></tr>
+<tr class="memdesc:a828a929d5055dd00de77c13307234f03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a vertex moves with the parent of the bone its mesh hangs under (see <a class="el" href="structbuz_1_1mesh__vertex.html#a0c578645790752e9eca9772700c6c6ce" title="Yes for a corner on the seam of a rigidly skinned part. The part&#39;s node hangs under its bone,...">mesh_vertex::follows_parent</a>).  <br /></td></tr>
 <tr class="memitem:a7979ce3df11878c082d8dea10441d050" id="r_a7979ce3df11878c082d8dea10441d050"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a7979ce3df11878c082d8dea10441d050">looping</a> = utl::yes_no_t&lt;struct looping_tag&gt;</td></tr>
 <tr class="memdesc:a7979ce3df11878c082d8dea10441d050"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether music starts over when it reaches the end.  <br /></td></tr>
 <tr class="memitem:a25362f6726dde95aff4935783bc373c5" id="r_a25362f6726dde95aff4935783bc373c5"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a25362f6726dde95aff4935783bc373c5">stats_overlay</a> = utl::yes_no_t&lt;struct stats_overlay_tag&gt;</td></tr>
@@ -274,6 +276,8 @@ Typedefs</h2></td></tr>
 <tr class="memdesc:aba0c3958e4dce18994ae00dd6abae984"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether vertex normals that point against their triangles are turned around (see <a class="el" href="structbuz_1_1model__import__options.html#a2fc4ac7304d852a7d04a83eb2f8ec07d" title="Turns around every vertex normal that points against the triangles it belongs to. The triangles&#39; wind...">model_import_options::normals</a>).  <br /></td></tr>
 <tr class="memitem:a671bf45b8c0ba3329243cd1c388a597d" id="r_a671bf45b8c0ba3329243cd1c388a597d"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a671bf45b8c0ba3329243cd1c388a597d">wrap_uvs</a> = utl::yes_no_t&lt;struct wrap_uvs_tag&gt;</td></tr>
 <tr class="memdesc:a671bf45b8c0ba3329243cd1c388a597d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether texture coordinates outside 0..1 are moved into it (see <a class="el" href="structbuz_1_1model__import__options.html#a17ccf09e6c5a158ef110f0bad61d285f" title="Moves each primitive&#39;s texture coordinates by whole numbers so they start in 0..1....">model_import_options::uvs</a>).  <br /></td></tr>
+<tr class="memitem:a5c04de1650783f566f7a4c3a7f33807f" id="r_a5c04de1650783f566f7a4c3a7f33807f"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a5c04de1650783f566f7a4c3a7f33807f">rigid_skinning</a> = utl::yes_no_t&lt;struct rigid_skinning_tag&gt;</td></tr>
+<tr class="memdesc:a5c04de1650783f566f7a4c3a7f33807f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a skinned mesh is read as a rigid part of its skeleton (see <a class="el" href="structbuz_1_1model__import__options.html#aaaf0322df7730fd08e70ca51ec2b6812" title="Reads each skinned mesh as a rigid part: it hangs under one bone, in that bone&#39;s space,...">model_import_options::skinning</a>).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -591,6 +595,24 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a828a929d5055dd00de77c13307234f03" name="a828a929d5055dd00de77c13307234f03"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a828a929d5055dd00de77c13307234f03">&#9670;&#160;</a></span>follows_parent_bone</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a828a929d5055dd00de77c13307234f03">buz::follows_parent_bone</a> = utl::yes_no_t&lt;struct follows_parent_bone_tag&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether a vertex moves with the parent of the bone its mesh hangs under (see <a class="el" href="structbuz_1_1mesh__vertex.html#a0c578645790752e9eca9772700c6c6ce" title="Yes for a corner on the seam of a rigidly skinned part. The part&#39;s node hangs under its bone,...">mesh_vertex::follows_parent</a>). </p>
+
+<p class="definition">Definition at line <a class="el" href="mesh__data_8h_source.html#l00018">18</a> of file <a class="el" href="mesh__data_8h_source.html">mesh_data.h</a>.</p>
+
+</div>
+</div>
 <a id="a7979ce3df11878c082d8dea10441d050" name="a7979ce3df11878c082d8dea10441d050"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7979ce3df11878c082d8dea10441d050">&#9670;&#160;</a></span>looping</h2>
 
@@ -677,7 +699,7 @@ Variables</h2></td></tr>
 
 <p>Whether meshes are drawn as the edges of their triangles only. </p>
 
-<p class="definition">Definition at line <a class="el" href="world__renderer__3d_8h_source.html#l00029">29</a> of file <a class="el" href="world__renderer__3d_8h_source.html">world_renderer_3d.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="world__renderer__3d_8h_source.html#l00030">30</a> of file <a class="el" href="world__renderer__3d_8h_source.html">world_renderer_3d.h</a>.</p>
 
 </div>
 </div>
@@ -695,7 +717,7 @@ Variables</h2></td></tr>
 
 <p>Whether surfaces are lit, or all drawn at their plain color. </p>
 
-<p class="definition">Definition at line <a class="el" href="world__renderer__3d_8h_source.html#l00033">33</a> of file <a class="el" href="world__renderer__3d_8h_source.html">world_renderer_3d.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="world__renderer__3d_8h_source.html#l00034">34</a> of file <a class="el" href="world__renderer__3d_8h_source.html">world_renderer_3d.h</a>.</p>
 
 </div>
 </div>
@@ -713,7 +735,7 @@ Variables</h2></td></tr>
 
 <p>Whether debug lines are drawn. </p>
 
-<p class="definition">Definition at line <a class="el" href="world__renderer__3d_8h_source.html#l00037">37</a> of file <a class="el" href="world__renderer__3d_8h_source.html">world_renderer_3d.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="world__renderer__3d_8h_source.html#l00038">38</a> of file <a class="el" href="world__renderer__3d_8h_source.html">world_renderer_3d.h</a>.</p>
 
 </div>
 </div>
@@ -750,6 +772,24 @@ Variables</h2></td></tr>
 <p>Whether texture coordinates outside 0..1 are moved into it (see <a class="el" href="structbuz_1_1model__import__options.html#a17ccf09e6c5a158ef110f0bad61d285f" title="Moves each primitive&#39;s texture coordinates by whole numbers so they start in 0..1....">model_import_options::uvs</a>). </p>
 
 <p class="definition">Definition at line <a class="el" href="model__loading_8h_source.html#l00032">32</a> of file <a class="el" href="model__loading_8h_source.html">model_loading.h</a>.</p>
+
+</div>
+</div>
+<a id="a5c04de1650783f566f7a4c3a7f33807f" name="a5c04de1650783f566f7a4c3a7f33807f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c04de1650783f566f7a4c3a7f33807f">&#9670;&#160;</a></span>rigid_skinning</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a5c04de1650783f566f7a4c3a7f33807f">buz::rigid_skinning</a> = utl::yes_no_t&lt;struct rigid_skinning_tag&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether a skinned mesh is read as a rigid part of its skeleton (see <a class="el" href="structbuz_1_1model__import__options.html#aaaf0322df7730fd08e70ca51ec2b6812" title="Reads each skinned mesh as a rigid part: it hangs under one bone, in that bone&#39;s space,...">model_import_options::skinning</a>). </p>
+
+<p class="definition">Definition at line <a class="el" href="model__loading_8h_source.html#l00037">37</a> of file <a class="el" href="model__loading_8h_source.html">model_loading.h</a>.</p>
 
 </div>
 </div>

@@ -7,6 +7,7 @@ var searchData=
   ['shape_4',['shape',['../structbuz_1_1model__node.html#ae1b2e451fb3c18a387350e4534616622',1,'buz::model_node']]],
   ['show_5fstats_5',['show_stats',['../structbuz_1_1engine__settings.html#a6673531cdd0f9b8cae84223fe1f743f8',1,'buz::engine_settings']]],
   ['size_6',['size',['../structbuz_1_1sprite__instance.html#a8317952e54dde0286a110ac01cd36e50',1,'buz::sprite_instance']]],
-  ['source_5frect_7',['source_rect',['../structbuz_1_1sprite__instance.html#a9ec32f16db25c351b082d81a5654d89a',1,'buz::sprite_instance']]],
-  ['stats_8',['stats',['../structbuz_1_1debug__keys.html#ad0fc0a6d699d8668fe429660661a8a07',1,'buz::debug_keys']]]
+  ['skinning_7',['skinning',['../structbuz_1_1model__import__options.html#aaaf0322df7730fd08e70ca51ec2b6812',1,'buz::model_import_options']]],
+  ['source_5frect_8',['source_rect',['../structbuz_1_1sprite__instance.html#a9ec32f16db25c351b082d81a5654d89a',1,'buz::sprite_instance']]],
+  ['stats_9',['stats',['../structbuz_1_1debug__keys.html#ad0fc0a6d699d8668fe429660661a8a07',1,'buz::debug_keys']]]
 ];

@@ -152,7 +152,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mesh__data_8h.
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
-<a href="#namespaces">Namespaces</a>  </div>
+<a href="#namespaces">Namespaces</a> &#124;
+<a href="#typedef-members">Typedefs</a>  </div>
   <div class="headertitle"><div class="title">mesh_data.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -162,6 +163,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('mesh__data_8h.
 <div class="textblock"><code>#include &quot;<a class="el" href="math_8h_source.html">core/math.h</a>&quot;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
+<code>#include &lt;yes_no.h&gt;</code><br />
 </div>
 <p><a href="mesh__data_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -175,6 +177,11 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:buz" id="r_buz"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacebuz.html">buz</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a828a929d5055dd00de77c13307234f03" id="r_a828a929d5055dd00de77c13307234f03"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespacebuz.html#a828a929d5055dd00de77c13307234f03">buz::follows_parent_bone</a> = utl::yes_no_t&lt;struct follows_parent_bone_tag&gt;</td></tr>
+<tr class="memdesc:a828a929d5055dd00de77c13307234f03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a vertex moves with the parent of the bone its mesh hangs under (see <a class="el" href="structbuz_1_1mesh__vertex.html#a0c578645790752e9eca9772700c6c6ce" title="Yes for a corner on the seam of a rigidly skinned part. The part&#39;s node hangs under its bone,...">mesh_vertex::follows_parent</a>).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Triangles on the cpu: the vertices and indices a mesh is made from. </p>

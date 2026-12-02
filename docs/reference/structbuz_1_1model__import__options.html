@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structbuz_1_1m
 </div><!--header-->
 <div class="contents">
 
-<p>Repairs for models that look right in the viewer they came from but not in the engine, typically files saved out of a web viewer (three.js and the like), which draws both sides of every triangle and repeats textures. Everything is off by default: a model made in Blender needs none of it.  
+<p>How a model is read. Most of it repairs models that look right in the viewer they came from but not in the engine, typically files saved out of a web viewer (three.js and the like), which draws both sides of every triangle and repeats textures. Everything is off by default: a model made in Blender needs none of the repairs.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="model__loading_8h_source.html">asset_management/model_loading.h</a>&gt;</code></p>
@@ -168,14 +168,16 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a2fc4ac7304d852a7d04a83eb2f8ec07d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns around every vertex normal that points against the triangles it belongs to. The triangles' winding (counter clockwise seen from the front) is taken as the truth, so what culling keeps and how it is lit agree. Fixes a model that draws the right faces but is lit as if from behind (dark, light from the wrong side). It does not fix a model whose winding itself is reversed (the outside culled away): that needs fixing in Blender.  <br /></td></tr>
 <tr class="memitem:a17ccf09e6c5a158ef110f0bad61d285f" id="r_a17ccf09e6c5a158ef110f0bad61d285f"><td class="memItemLeft"><a class="el" href="namespacebuz.html#a671bf45b8c0ba3329243cd1c388a597d">wrap_uvs</a>&#160;</td><td class="memItemRight"><a class="el" href="#a17ccf09e6c5a158ef110f0bad61d285f">uvs</a> = wrap_uvs::no</td></tr>
 <tr class="memdesc:a17ccf09e6c5a158ef110f0bad61d285f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves each primitive's texture coordinates by whole numbers so they start in 0..1. The engine clamps textures at their edges, so coordinates in, say, -1..0 all read the edge pixels (streaks); a viewer that repeats textures showed the same texels this picks.  <br /></td></tr>
+<tr class="memitem:aaaf0322df7730fd08e70ca51ec2b6812" id="r_aaaf0322df7730fd08e70ca51ec2b6812"><td class="memItemLeft"><a class="el" href="namespacebuz.html#a5c04de1650783f566f7a4c3a7f33807f">rigid_skinning</a>&#160;</td><td class="memItemRight"><a class="el" href="#aaaf0322df7730fd08e70ca51ec2b6812">skinning</a> = rigid_skinning::no</td></tr>
+<tr class="memdesc:aaaf0322df7730fd08e70ca51ec2b6812"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads each skinned mesh as a rigid part: it hangs under one bone, in that bone's space, and moves with it. The vertices on that bone's parent (the seam between two parts) are marked with <a class="el" href="structbuz_1_1mesh__vertex.html#a0c578645790752e9eca9772700c6c6ce" title="Yes for a corner on the seam of a rigidly skinned part. The part&#39;s node hangs under its bone,...">mesh_vertex::follows_parent</a>, so they move with the parent and the joint does not tear open. The bone is the one most of the mesh's vertices can follow this way, on the bone itself or on its parent. load_mesh ignores it.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Repairs for models that look right in the viewer they came from but not in the engine, typically files saved out of a web viewer (three.js and the like), which draws both sides of every triangle and repeats textures. Everything is off by default: a model made in Blender needs none of it. </p>
+<div class="textblock"><p>How a model is read. Most of it repairs models that look right in the viewer they came from but not in the engine, typically files saved out of a web viewer (three.js and the like), which draws both sides of every triangle and repeats textures. Everything is off by default: a model made in Blender needs none of the repairs. </p>
 <div class="fragment"><div class="line"><a class="code hl_function" href="namespacebuz.html#a57c0b073c19408b7c7235a9e24dea3e3">buz::load_model</a>(<a class="code hl_class" href="classbuz_1_1engine.html">engine</a>, <span class="stringliteral">&quot;my_game/models/soldier.glb&quot;</span>, { .normals = buz::orient_normals::yes, .uvs = buz::wrap_uvs::yes });</div>
 <div class="ttc" id="aclassbuz_1_1engine_html"><div class="ttname"><a href="classbuz_1_1engine.html">buz::engine</a></div><div class="ttdoc">Owns all engine systems and runs the main loop.</div><div class="ttdef"><b>Definition</b> <a href="engine_8h_source.html#l00036">engine.h:37</a></div></div>
 <div class="ttc" id="anamespacebuz_html_a57c0b073c19408b7c7235a9e24dea3e3"><div class="ttname"><a href="namespacebuz.html#a57c0b073c19408b7c7235a9e24dea3e3">buz::load_model</a></div><div class="ttdeci">std::optional&lt; model &gt; load_model(engine &amp;engine, std::string_view content_relative_path, const model_import_options &amp;options={})</div><div class="ttdoc">Loads a glTF model (.gltf or .glb) from the content folder, with its parts, their hierarchy and its a...</div></div>
 </div><!-- fragment --> 
-<p class="definition">Definition at line <a class="el" href="model__loading_8h_source.html#l00043">43</a> of file <a class="el" href="model__loading_8h_source.html">model_loading.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="model__loading_8h_source.html#l00048">48</a> of file <a class="el" href="model__loading_8h_source.html">model_loading.h</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a2fc4ac7304d852a7d04a83eb2f8ec07d" name="a2fc4ac7304d852a7d04a83eb2f8ec07d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2fc4ac7304d852a7d04a83eb2f8ec07d">&#9670;&#160;</a></span>normals</h2>
@@ -191,7 +193,7 @@ Public Attributes</h2></td></tr>
 
 <p>Turns around every vertex normal that points against the triangles it belongs to. The triangles' winding (counter clockwise seen from the front) is taken as the truth, so what culling keeps and how it is lit agree. Fixes a model that draws the right faces but is lit as if from behind (dark, light from the wrong side). It does not fix a model whose winding itself is reversed (the outside culled away): that needs fixing in Blender. </p>
 
-<p class="definition">Definition at line <a class="el" href="model__loading_8h_source.html#l00052">52</a> of file <a class="el" href="model__loading_8h_source.html">model_loading.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="model__loading_8h_source.html#l00057">57</a> of file <a class="el" href="model__loading_8h_source.html">model_loading.h</a>.</p>
 
 </div>
 </div>
@@ -209,7 +211,25 @@ Public Attributes</h2></td></tr>
 
 <p>Moves each primitive's texture coordinates by whole numbers so they start in 0..1. The engine clamps textures at their edges, so coordinates in, say, -1..0 all read the edge pixels (streaks); a viewer that repeats textures showed the same texels this picks. </p>
 
-<p class="definition">Definition at line <a class="el" href="model__loading_8h_source.html#l00058">58</a> of file <a class="el" href="model__loading_8h_source.html">model_loading.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="model__loading_8h_source.html#l00063">63</a> of file <a class="el" href="model__loading_8h_source.html">model_loading.h</a>.</p>
+
+</div>
+</div>
+<a id="aaaf0322df7730fd08e70ca51ec2b6812" name="aaaf0322df7730fd08e70ca51ec2b6812"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaaf0322df7730fd08e70ca51ec2b6812">&#9670;&#160;</a></span>skinning</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacebuz.html#a5c04de1650783f566f7a4c3a7f33807f">rigid_skinning</a> buz::model_import_options::skinning = rigid_skinning::no</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reads each skinned mesh as a rigid part: it hangs under one bone, in that bone's space, and moves with it. The vertices on that bone's parent (the seam between two parts) are marked with <a class="el" href="structbuz_1_1mesh__vertex.html#a0c578645790752e9eca9772700c6c6ce" title="Yes for a corner on the seam of a rigidly skinned part. The part&#39;s node hangs under its bone,...">mesh_vertex::follows_parent</a>, so they move with the parent and the joint does not tear open. The bone is the one most of the mesh's vertices can follow this way, on the bone itself or on its parent. load_mesh ignores it. </p>
+
+<p class="definition">Definition at line <a class="el" href="model__loading_8h_source.html#l00072">72</a> of file <a class="el" href="model__loading_8h_source.html">model_loading.h</a>.</p>
 
 </div>
 </div>

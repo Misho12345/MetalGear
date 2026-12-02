@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['ivec2_0',['ivec2',['../namespacebuz.html#afb4b686a46530f2b1a6bdc6fa1ec58d3',1,'buz']]]
+  ['follows_5fparent_5fbone_0',['follows_parent_bone',['../namespacebuz.html#a828a929d5055dd00de77c13307234f03',1,'buz']]]
 ];
