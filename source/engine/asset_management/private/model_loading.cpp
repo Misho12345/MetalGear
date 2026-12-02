@@ -101,7 +101,11 @@ namespace buz
 	//--------------------------------------------------------------
 	std::shared_ptr<mesh> load_mesh(engine& engine, std::string_view content_relative_path, const model_import_options& options)
 	{
-		const std::optional<model_data> file = import_model(content_relative_path, options);
+		// One mesh has no bones to follow, so it is read as saved: in the
+		// skin's bind pose
+		model_import_options as_saved = options;
+		as_saved.skinning = rigid_skinning::no;
+		const std::optional<model_data> file = import_model(content_relative_path, as_saved);
 		if (!file)
 		{
 			return nullptr;

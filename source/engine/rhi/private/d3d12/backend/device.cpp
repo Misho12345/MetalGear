@@ -31,6 +31,7 @@ namespace
 	{
 		switch (format)
 		{
+		case buz::rhi::vertex_format::float1: return DXGI_FORMAT_R32_FLOAT;
 		case buz::rhi::vertex_format::float2: return DXGI_FORMAT_R32G32_FLOAT;
 		case buz::rhi::vertex_format::float3: return DXGI_FORMAT_R32G32B32_FLOAT;
 		case buz::rhi::vertex_format::float4: return DXGI_FORMAT_R32G32B32A32_FLOAT;

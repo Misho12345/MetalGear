@@ -21,6 +21,7 @@ namespace buz
 
 	struct render_context;
 	class mesh;
+	struct model;
 	class renderer_3d;
 	class texture;
 
@@ -112,6 +113,22 @@ namespace buz
 		/// @param surface The texture.
 		/// @param transform Where it is: object space to world space.
 		void draw(const mesh& shape, const material& look, const texture& surface, const mat4& transform);
+
+		//----------------------------------------------------------
+		/// @brief Draws every node of a model that has a mesh, each with its
+		/// own material, where you placed it. Working out those places (a
+		/// pose, each node times its parent) is yours to do.
+		///
+		/// A model loaded with rigid skinning (model_import_options::skinning)
+		/// only stays closed at its joints when drawn this way: the seam
+		/// vertices of a part (mesh_vertex::follows_parent) move with the
+		/// parent of the bone the part hangs under.
+		/// @param shapes The model.
+		/// @param node_textures A texture per node, in the order of
+		/// model::nodes; nullptr draws that node in its material's plain color.
+		/// @param node_world_transforms Where each node is, object space to
+		/// world space, in the order of model::nodes.
+		void draw(const model& shapes, std::span<const texture* const> node_textures, std::span<const mat4> node_world_transforms);
 
 		//----------------------------------------------------------
 		/// @brief Draws a box. Handy for greyboxing a level.

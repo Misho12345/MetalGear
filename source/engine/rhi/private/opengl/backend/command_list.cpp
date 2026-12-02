@@ -24,6 +24,7 @@ namespace
 	{
 		switch (format)
 		{
+		case buz::rhi::vertex_format::float1: return 1;
 		case buz::rhi::vertex_format::float2: return 2;
 		case buz::rhi::vertex_format::float3: return 3;
 		case buz::rhi::vertex_format::float4: return 4;

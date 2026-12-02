@@ -10,6 +10,22 @@ struct vertex_input
     float3 position : POSITION;
     float3 normal : NORMAL;
     float2 uv : TEXCOORD0;
+
+    // 1 on the seam of a rigidly skinned part, 0 anywhere else: a seam
+    // vertex is placed by the seam matrix below, not by the world matrix
+    float follows_parent : TEXCOORD1;
+
+    // Set by renderer_3d for every draw, like the constants: where the seam
+    // vertices go (the parent of the part's bone), as the four columns of
+    // its world matrix and the three rows of its normal matrix. A mesh that
+    // is not a rigidly skinned part gets its own world matrix here.
+    float4 seam_world_0 : TEXCOORD2;
+    float4 seam_world_1 : TEXCOORD3;
+    float4 seam_world_2 : TEXCOORD4;
+    float4 seam_world_3 : TEXCOORD5;
+    float3 seam_normal_row_0 : TEXCOORD6;
+    float3 seam_normal_row_1 : TEXCOORD7;
+    float3 seam_normal_row_2 : TEXCOORD8;
 };
 
 struct pixel_input
@@ -53,9 +69,15 @@ pixel_input main(vertex_input input)
     const float3x3 normal_matrix = float3x3(constants.normal_row_0, constants.normal_row_1, constants.normal_row_2);
     const float4 world_position = mul(constants.world, float4(input.position, 1.0f));
 
+    // The same for a seam vertex, with the seam's matrices
+    const float3x3 seam_normal_matrix = float3x3(input.seam_normal_row_0, input.seam_normal_row_1, input.seam_normal_row_2);
+    const float4 seam_position = input.seam_world_0 * input.position.x + input.seam_world_1 * input.position.y
+                               + input.seam_world_2 * input.position.z + input.seam_world_3;
+
+    // follows_parent is exactly 0 or 1, so this picks one of the two
     pixel_input output;
-    output.position = mul(view_projection, world_position);
-    output.normal = mul(normal_matrix, input.normal);
+    output.position = mul(view_projection, lerp(world_position, seam_position, input.follows_parent));
+    output.normal = lerp(mul(normal_matrix, input.normal), mul(seam_normal_matrix, input.normal), input.follows_parent);
     output.uv = input.uv;
 
     return output;

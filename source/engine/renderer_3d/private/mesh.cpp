@@ -7,6 +7,8 @@
 #include "rhi/buffer.h"
 #include "rhi/device.h"
 
+#include <vector>
+
 namespace buz
 {
 	//--------------------------------------------------------------
@@ -59,7 +61,14 @@ namespace buz
 			bounds.max = glm::max(bounds.max, vertex.position);
 		}
 
-		std::unique_ptr<rhi::buffer> vertex_buffer = context.device->create_buffer(rhi::buffer_usage::vertex, std::as_bytes(vertices), sizeof(mesh_vertex));
+		std::vector<gpu_vertex> converted;
+		converted.reserve(vertices.size());
+		for (const mesh_vertex& vertex : vertices)
+		{
+			converted.push_back({ vertex.position, vertex.normal, vertex.uv, vertex.follows_parent ? 1.0f : 0.0f });
+		}
+
+		std::unique_ptr<rhi::buffer> vertex_buffer = context.device->create_buffer(rhi::buffer_usage::vertex, std::as_bytes(std::span(converted)), sizeof(gpu_vertex));
 		std::unique_ptr<rhi::buffer> index_buffer = context.device->create_buffer(rhi::buffer_usage::index32, std::as_bytes(indices), sizeof(uint32_t));
 		if (vertex_buffer == nullptr || index_buffer == nullptr)
 		{

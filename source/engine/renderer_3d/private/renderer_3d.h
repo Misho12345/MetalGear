@@ -44,7 +44,9 @@ namespace buz
 	/// at register(b0) (world matrix, normal matrix, material), the game's
 	/// shader data at register(b1), and the frame data at register(b2),
 	/// which holds the camera. The camera is not in the per-draw constants
-	/// because those are full at the 128 bytes every backend guarantees.
+	/// because those are full at the 128 bytes every backend guarantees; for
+	/// the same reason the transform of a draw's seam vertices travels as
+	/// its one per-instance element (docs/adr/0004).
 	class renderer_3d
 	{
 	public:
@@ -77,8 +79,11 @@ namespace buz
 
 		//----------------------------------------------------------
 		/// @brief Draws a mesh with a material and a texture; a white
-		/// texture when surface is nullptr.
-		void draw(const mesh& shape, const material& look, const texture* surface, const mat4& transform);
+		/// texture when surface is nullptr. Its seam vertices
+		/// (mesh_vertex::follows_parent) are placed by seam_transform, the
+		/// others by transform; a mesh that is not a rigidly skinned part
+		/// passes transform for both.
+		void draw(const mesh& shape, const material& look, const texture* surface, const mat4& transform, const mat4& seam_transform);
 
 		//----------------------------------------------------------
 		/// @brief Draws one of the built-in shapes, untextured.

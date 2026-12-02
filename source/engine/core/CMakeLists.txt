@@ -4,7 +4,7 @@
 # (mesh_data, the built-in shapes) and texture_id, which names an image, such
 # as one inside a model file, without loading it onto the graphics card.
 BUZ_MODULE(core
-           PUBLIC_DEPS glm nlohmann
+           PUBLIC_DEPS glm nlohmann yesno
            PRIVATE_DEPS rnd stb)
 
 # Stop windows.h from defining min/max macros, which would break glm::min,

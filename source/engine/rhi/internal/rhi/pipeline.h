@@ -29,6 +29,7 @@ namespace buz
 		/// @brief The data type of one vertex attribute.
 		enum class vertex_format
 		{
+			float1,
 			float2,
 			float3,
 			float4,

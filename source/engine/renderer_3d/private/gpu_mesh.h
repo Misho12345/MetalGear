@@ -12,6 +12,18 @@ namespace buz
 	}
 
 	//--------------------------------------------------------------
+	/// @brief A mesh_vertex as the vertex shaders read it (must match
+	/// vertex_input in diffuse_vs.hlsl): the same members, with
+	/// mesh_vertex::follows_parent as a float, because shaders read no yes/no.
+	struct gpu_vertex
+	{
+		vec3 position;
+		vec3 normal;
+		vec2 uv;
+		float follows_parent; // 1 for a seam vertex, 0 for any other
+	};
+
+	//--------------------------------------------------------------
 	/// @brief The engine's side of a mesh: the gpu buffers world_renderer_3d::draw draws.
 	/// Every buz::mesh a game holds is one of these.
 	class gpu_mesh final : public mesh

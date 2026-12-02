@@ -2,6 +2,9 @@
 
 #include "renderer_3d.h"
 
+#include "core/assert.h"
+#include "renderer_3d/model.h"
+
 namespace
 {
 	//--------------------------------------------------------------
@@ -58,13 +61,37 @@ namespace buz
 	//--------------------------------------------------------------
 	void world_renderer_3d::draw(const mesh& shape, const material& look, const mat4& transform)
 	{
-		m_renderer->draw(shape, look, nullptr, transform);
+		m_renderer->draw(shape, look, nullptr, transform, transform);
 	}
 
 	//--------------------------------------------------------------
 	void world_renderer_3d::draw(const mesh& shape, const material& look, const texture& surface, const mat4& transform)
 	{
-		m_renderer->draw(shape, look, &surface, transform);
+		m_renderer->draw(shape, look, &surface, transform, transform);
+	}
+
+	//--------------------------------------------------------------
+	void world_renderer_3d::draw(const model& shapes, std::span<const texture* const> node_textures, std::span<const mat4> node_world_transforms)
+	{
+		BUZ_ASSERT_MSG(node_textures.size() == shapes.nodes.size(), "draw needs a texture (or nullptr) per node: {} nodes, {} textures", shapes.nodes.size(), node_textures.size());
+		BUZ_ASSERT_MSG(node_world_transforms.size() == shapes.nodes.size(), "draw needs a world transform per node: {} nodes, {} transforms", shapes.nodes.size(), node_world_transforms.size());
+
+		for (size_t n = 0; n < shapes.nodes.size(); ++n)
+		{
+			const model_node& node = shapes.nodes[n];
+			if (node.shape == nullptr)
+			{
+				continue;
+			}
+
+			// A rigid part hangs under its bone, and its seam is in the
+			// space of that bone's parent (docs/adr/0004). Without either,
+			// there is no seam to follow, and the part's own place serves
+			const int bone = node.parent;
+			const int seam_node = bone >= 0 ? shapes.nodes[static_cast<size_t>(bone)].parent : -1;
+			const mat4& seam_transform = seam_node >= 0 ? node_world_transforms[static_cast<size_t>(seam_node)] : node_world_transforms[n];
+			m_renderer->draw(*node.shape, node.look, node_textures[n], node_world_transforms[n], seam_transform);
+		}
 	}
 
 	//--------------------------------------------------------------

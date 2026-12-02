@@ -42,6 +42,20 @@ namespace
 	static_assert(offsetof(mesh_constants, base_color) == 112, "every normal row and its setting must fill 16 bytes, as the shaders read them");
 
 	//--------------------------------------------------------------
+	/// @brief Where the seam vertices of a draw go (mesh_vertex::follows_parent):
+	/// the world matrix and normal rows of the node they follow. The per-draw
+	/// constants are full, so it travels as the one element of the
+	/// per-instance stream (must match vertex_input in diffuse_vs.hlsl).
+	/// A draw that is not of a rigidly skinned part sends its own matrix.
+	struct seam_instance
+	{
+		buz::vec4 world_columns[4]; // the seam's object space to world space
+		buz::vec4 normal_rows[3];   // its normal matrix; w is unused
+	};
+
+	static_assert(sizeof(seam_instance) == 112, "the seam element is seven rows of four floats");
+
+	//--------------------------------------------------------------
 	/// @brief The camera, sent to the mesh shaders once a frame and again
 	/// when it changes (register(b2); must match diffuse_vs.hlsl and
 	/// diffuse_ps.hlsl).
@@ -171,11 +185,24 @@ namespace buz
 		rhi::pipeline_desc desc;
 		desc.vertex_shader = m_context.shaders->get_shader(shading.vertex_shader);
 		desc.pixel_shader = m_context.shaders->get_shader(shading.pixel_shader);
+		// Shaders that predate rigid skinning declare the first three only,
+		// which every backend accepts: the rest are simply not read
 		desc.vertex_layout = {
-			{ .semantic = "POSITION", .format = rhi::vertex_format::float3, .offset = offsetof(mesh_vertex, position) },
-			{ .semantic = "NORMAL", .format = rhi::vertex_format::float3, .offset = offsetof(mesh_vertex, normal) },
-			{ .semantic = "TEXCOORD", .format = rhi::vertex_format::float2, .offset = offsetof(mesh_vertex, uv) },
+			{ .semantic = "POSITION", .format = rhi::vertex_format::float3, .offset = offsetof(gpu_vertex, position) },
+			{ .semantic = "NORMAL", .format = rhi::vertex_format::float3, .offset = offsetof(gpu_vertex, normal) },
+			{ .semantic = "TEXCOORD", .format = rhi::vertex_format::float2, .offset = offsetof(gpu_vertex, uv) },
+			{ .semantic = "TEXCOORD", .semantic_index = 1, .format = rhi::vertex_format::float1, .offset = offsetof(gpu_vertex, follows_parent) },
 		};
+		for (uint32_t column = 0; column < 4; ++column)
+		{
+			desc.vertex_layout.push_back({ .semantic = "TEXCOORD", .semantic_index = 2 + column, .format = rhi::vertex_format::float4,
+										   .offset = static_cast<uint32_t>(offsetof(seam_instance, world_columns) + column * sizeof(vec4)), .rate = rhi::vertex_rate::per_instance });
+		}
+		for (uint32_t row = 0; row < 3; ++row)
+		{
+			desc.vertex_layout.push_back({ .semantic = "TEXCOORD", .semantic_index = 6 + row, .format = rhi::vertex_format::float3,
+										   .offset = static_cast<uint32_t>(offsetof(seam_instance, normal_rows) + row * sizeof(vec4)), .rate = rhi::vertex_rate::per_instance });
+		}
 		desc.constants_size = sizeof(mesh_constants);
 		desc.depth = depth_test::yes;
 		desc.filter = to_sampler_filter(shading.filter);
@@ -251,7 +278,7 @@ namespace buz
 	}
 
 	//--------------------------------------------------------------
-	void renderer_3d::draw(const mesh& shape, const material& look, const texture* surface, const mat4& transform)
+	void renderer_3d::draw(const mesh& shape, const material& look, const texture* surface, const mat4& transform, const mat4& seam_transform)
 	{
 		// The sprites' pipeline is replaced below; the next sprite draw sees
 		// the change (rhi::command_list::get_pipeline) and sets it again
@@ -268,6 +295,16 @@ namespace buz
 		// The rows of that transpose are the columns of the inverse, and glm
 		// stores a matrix as its columns.
 		const mat3 inverse_world = inverse(mat3(transform));
+		const mat3 inverse_seam = inverse(mat3(seam_transform));
+
+		const seam_instance seam = {
+			{ seam_transform[0], seam_transform[1], seam_transform[2], seam_transform[3] },
+			{ vec4(inverse_seam[0], 0.0f), vec4(inverse_seam[1], 0.0f), vec4(inverse_seam[2], 0.0f) },
+		};
+		if (!commands.set_vertex_data(rhi::vertex_rate::per_instance, std::as_bytes(std::span(&seam, 1)), sizeof(seam_instance)))
+		{
+			return;
+		}
 		const bool lit = look.lit && m_debug_views.lighting;
 
 		mesh_constants constants;
@@ -288,7 +325,7 @@ namespace buz
 	//--------------------------------------------------------------
 	void renderer_3d::draw(primitive shape, const material& look, const mat4& transform)
 	{
-		draw(*m_primitives[static_cast<size_t>(shape)], look, nullptr, transform);
+		draw(*m_primitives[static_cast<size_t>(shape)], look, nullptr, transform, transform);
 	}
 
 	//--------------------------------------------------------------

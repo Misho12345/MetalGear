@@ -32,11 +32,16 @@ namespace buz
 	using wrap_uvs = utl::yes_no_t<struct wrap_uvs_tag>;
 
 	//--------------------------------------------------------------
-	/// @brief Repairs for models that look right in the viewer they came from
-	/// but not in the engine, typically files saved out of a web viewer
-	/// (three.js and the like), which draws both sides of every triangle and
-	/// repeats textures. Everything is off by default: a model made in
-	/// Blender needs none of it.
+	/// @brief Whether a skinned mesh is read as a rigid part of its
+	/// skeleton (see model_import_options::skinning).
+	using rigid_skinning = utl::yes_no_t<struct rigid_skinning_tag>;
+
+	//--------------------------------------------------------------
+	/// @brief How a model is read. Most of it repairs models that look right
+	/// in the viewer they came from but not in the engine, typically files
+	/// saved out of a web viewer (three.js and the like), which draws both
+	/// sides of every triangle and repeats textures. Everything is off by
+	/// default: a model made in Blender needs none of the repairs.
 	/// @code{.cpp}
 	/// buz::load_model(engine, "my_game/models/soldier.glb", { .normals = buz::orient_normals::yes, .uvs = buz::wrap_uvs::yes });
 	/// @endcode
@@ -56,6 +61,15 @@ namespace buz
 		/// so coordinates in, say, -1..0 all read the edge pixels (streaks);
 		/// a viewer that repeats textures showed the same texels this picks.
 		wrap_uvs uvs = wrap_uvs::no;
+
+		/// @brief Reads each skinned mesh as a rigid part: it hangs under
+		/// one bone, in that bone's space, and moves with it. The vertices
+		/// on that bone's parent (the seam between two parts) are marked
+		/// with mesh_vertex::follows_parent, so they move with the parent
+		/// and the joint does not tear open. The bone is the one most of
+		/// the mesh's vertices can follow this way, on the bone itself or
+		/// on its parent. load_mesh ignores it.
+		rigid_skinning skinning = rigid_skinning::no;
 	};
 
 	//--------------------------------------------------------------

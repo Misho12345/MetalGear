@@ -2,6 +2,7 @@
 
 #include "core/log.h"
 #include "core/paths.h"
+#include "rigid_skinning.h"
 #include "texture_id_creation.h"
 
 #include <cgltf.h>
@@ -356,13 +357,32 @@ namespace buz
 			}
 		}
 
-		while (!pending.empty())
+		// With rigid skinning, a skinned mesh waits until every node has been
+		// listed, so the bone it will hang under comes before it
+		std::vector<bool> rigid(data.nodes_count, false);
+		std::vector<std::pair<const cgltf_node*, int>> rigid_parts;
+		rigid_skinning_guesses guesses;
+
+		while (!pending.empty() || !rigid_parts.empty())
 		{
+			if (pending.empty())
+			{
+				pending.assign(rigid_parts.rbegin(), rigid_parts.rend());
+				rigid_parts.clear();
+			}
 			const auto [node, parent] = pending.back();
 			pending.pop_back();
 
+			const cgltf_size file_index = cgltf_node_index(&data, node);
+			if (options.skinning && node->skin != nullptr && node->mesh != nullptr && !rigid[file_index])
+			{
+				rigid[file_index] = true;
+				rigid_parts.push_back({ node, parent });
+				continue;
+			}
+
 			const int index = static_cast<int>(result.nodes.size());
-			node_indices[cgltf_node_index(&data, node)] = index;
+			node_indices[file_index] = index;
 
 			model_node_data loaded;
 			loaded.name = node->name != nullptr ? node->name : "";
@@ -371,6 +391,23 @@ namespace buz
 			if (node->mesh != nullptr)
 			{
 				loaded.triangles = read_mesh(*node->mesh, options, repaired);
+			}
+			if (rigid[file_index])
+			{
+				std::optional<rigid_part> part = make_rigid(*node, loaded.triangles);
+				if (part.has_value())
+				{
+					loaded.triangles = std::move(part->triangles);
+					guesses.blended += part->guesses.blended;
+					guesses.stray += part->guesses.stray;
+
+					const int bone_index = node_indices[cgltf_node_index(&data, part->bone)];
+					if (bone_index >= 0)
+					{
+						loaded.parent = bone_index;
+						loaded.local_transform = {};
+					}
+				}
 			}
 			if (node->mesh != nullptr && node->mesh->primitives_count > 0)
 			{
@@ -388,6 +425,14 @@ namespace buz
 		if (options.normals || options.uvs)
 		{
 			log::info("Repaired model \"{}\": {} normals turned around, {} uv sets moved into 0..1", content_relative_path, repaired.normals_turned, repaired.uv_sets_moved);
+		}
+		if (options.skinning)
+		{
+			warn_about_guesses(content_relative_path, guesses);
+		}
+		else if (data.skins_count > 0)
+		{
+			log::info("{} has a skin: load_model and load_mesh ignore it, did you mean {{ .skinning = buz::rigid_skinning::yes }}?", content_relative_path);
 		}
 
 		// Sample every animation into a pose (a transform per node) per frame
