@@ -28,6 +28,8 @@ private:
 	buz::font m_font;
 	asset_cache m_cache; // before m_level: the level points into it, so it must be destroyed after
 	level m_level;
+	const loaded_model* m_snake_model; // owned by m_cache
+	const loaded_model* m_guard_model; // every guard shares it; owned by m_cache
 	follow_camera m_camera;
 	snake m_snake;
 	std::vector<guard> m_guards;

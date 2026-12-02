@@ -18,6 +18,10 @@ namespace
 	constexpr const char* k_settings_path = "metal_gear/settings.json";
 	constexpr const char* k_level_path = "metal_gear/levels/dock.level.json";
 
+	// Skinned characters, read as rigid parts (one mesh per bone)
+	constexpr const char* k_snake_model_path = "metal_gear/characters/snake/snake.glb";
+	constexpr const char* k_guard_model_path = "metal_gear/characters/guard/guard.glb";
+
 	// Without a level there is nothing to play, so this stops the game
 	level_file load_level_or_quit(std::string_view path)
 	{
@@ -55,10 +59,15 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 	, m_settings(load_game_settings(k_settings_path))
 	, m_cache(engine)
 	, m_level(m_cache, load_level_or_quit(k_level_path))
+	, m_snake_model(m_cache.get_model(k_snake_model_path, buz::rigid_skinning::yes))
+	, m_guard_model(m_cache.get_model(k_guard_model_path, buz::rigid_skinning::yes))
 	, m_camera(m_settings.camera, m_level.get_snake_start().position)
 	, m_snake(m_settings.snake, m_level.get_snake_start())
 {
 	m_font.atlas = buz::load_texture(engine, "shared/fonts/font_8x8.png");
+
+	// The cache hands out the same model for the same path, so every guard shares one
+	BUZ_ASSERT(m_guard_model == m_cache.get_model(k_guard_model_path, buz::rigid_skinning::yes));
 
 	for (const patrol_route& route : m_level.get_patrols())
 	{
