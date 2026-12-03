@@ -1,5 +1,7 @@
 #include "metal_gear_game.h"
 
+#include "clip_sampling.h"
+
 #include "asset_management/texture_loading.h"
 #include "core/assert.h"
 #include "engine/engine.h"
@@ -21,6 +23,11 @@ namespace
 	// Skinned characters, read as rigid parts (one mesh per bone)
 	constexpr const char* k_snake_model_path = "metal_gear/characters/snake/snake.glb";
 	constexpr const char* k_guard_model_path = "metal_gear/characters/guard/guard.glb";
+
+	bool clips_sample_correctly(const loaded_model* model)
+	{
+		return model == nullptr || std::ranges::all_of(model->model.clips, sampling_matches_frames);
+	}
 
 	// Without a level there is nothing to play, so this stops the game
 	level_file load_level_or_quit(std::string_view path)
@@ -68,6 +75,8 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 
 	// The cache hands out the same model for the same path, so every guard shares one
 	BUZ_ASSERT(m_guard_model == m_cache.get_model(k_guard_model_path, buz::rigid_skinning::yes));
+	BUZ_ASSERT_MSG(clips_sample_correctly(m_snake_model), "Sampling a clip of \"{}\" doesn't reproduce its frames", k_snake_model_path);
+	BUZ_ASSERT_MSG(clips_sample_correctly(m_guard_model), "Sampling a clip of \"{}\" doesn't reproduce its frames", k_guard_model_path);
 
 	for (const patrol_route& route : m_level.get_patrols())
 	{
