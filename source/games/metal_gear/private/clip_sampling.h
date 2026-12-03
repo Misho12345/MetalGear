@@ -32,3 +32,8 @@ using pose = std::vector<buz::node_transform>;
 
 // Every node in between; the poses must have the same number of nodes.
 [[nodiscard]] pose blend(const pose& from, const pose& to, float amount);
+
+// Checks sample_clip against the stored frames: at time 0, exactly on a frame,
+// halfway between two frames, past the end when looping and past the end
+// when holding. Meant for a BUZ_ASSERT when a model is loaded.
+[[nodiscard]] bool sampling_matches_frames(const buz::keyframe_clip& clip);

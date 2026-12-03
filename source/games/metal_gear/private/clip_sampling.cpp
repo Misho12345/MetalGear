@@ -22,6 +22,36 @@ namespace
 		return buz::clamp(time_seconds, 0.0f, duration);
 	}
 
+	bool transforms_match(const buz::node_transform& a, const buz::node_transform& b)
+	{
+		constexpr float k_tolerance = 0.0001f;
+
+		// q and -q are the same rotation, so compare |dot| with 1
+		const bool same_rotation = std::abs(glm::dot(a.rotation, b.rotation)) > 1.0f - k_tolerance;
+
+		// Translations can be in centimetres or more; compare relative to their size
+		const float translation_scale = 1.0f + buz::length(a.translation);
+		const bool same_translation = buz::length(a.translation - b.translation) <= k_tolerance * translation_scale;
+		const bool same_scale = buz::length(a.scale - b.scale) <= k_tolerance;
+		return same_rotation && same_translation && same_scale;
+	}
+
+	bool poses_match(const pose& a, const pose& b)
+	{
+		if (a.size() != b.size())
+		{
+			return false;
+		}
+
+		for (std::size_t i = 0; i < a.size(); ++i)
+		{
+			if (!transforms_match(a[i], b[i]))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
 }
 
 float get_clip_duration(const buz::keyframe_clip& clip)
@@ -80,4 +110,25 @@ pose blend(const pose& from, const pose& to, const float amount)
 		result.push_back(blend(from[i], to[i], amount));
 	}
 	return result;
+}
+
+bool sampling_matches_frames(const buz::keyframe_clip& clip)
+{
+	if (clip.frames.size() < 2 || clip.frames_per_second <= 0.0f)
+	{
+		return true; // nothing in between to check
+	}
+
+	const float frame_time = 1.0f / clip.frames_per_second;
+	const float duration = get_clip_duration(clip);
+	const pose& first = clip.frames.front();
+	const pose& second = clip.frames[1];
+	const pose& last = clip.frames.back();
+
+	const bool at_start = poses_match(sample_clip(clip, 0.0f, looping::no), first);
+	const bool on_frame = poses_match(sample_clip(clip, frame_time, looping::no), second);
+	const bool between = poses_match(sample_clip(clip, 0.5f * frame_time, looping::no), blend(first, second, 0.5f));
+	const bool loops = poses_match(sample_clip(clip, duration + frame_time, looping::yes), second);
+	const bool holds = poses_match(sample_clip(clip, duration + frame_time, looping::no), last);
+	return at_start && on_frame && between && loops && holds;
 }
