@@ -1,5 +1,6 @@
 #pragma once
 
+#include "animation_player.h"
 #include "game_settings.h"
 #include "level_file.h"
 
@@ -7,6 +8,8 @@
 
 #include <cstddef>
 #include <vector>
+
+struct loaded_model;
 
 namespace buz
 {
@@ -19,7 +22,9 @@ namespace buz
 class guard final
 {
 public:
-	guard(const guard_settings& settings, const patrol_route& route);
+	// Starts on the route's first point, facing the second. `model` is shared
+	// by every guard and owned by the asset_cache.
+	guard(const guard_settings& settings, const patrol_route& route, const loaded_model* model);
 
 	void update(float delta_seconds);
 
@@ -37,4 +42,5 @@ private:
 	std::size_t m_target_index = 0; // the route point he is heading for
 	buz::vec3 m_position;
 	float m_yaw = 0.0f;
+	animation_player m_animation;
 };

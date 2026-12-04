@@ -82,7 +82,7 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 	{
 		if (!route.points.empty())
 		{
-			m_guards.emplace_back(m_settings.guard, route);
+			m_guards.emplace_back(m_settings.guard, route, m_guard_model);
 		}
 	}
 }
