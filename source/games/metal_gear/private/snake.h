@@ -1,5 +1,6 @@
 #pragma once
 
+#include "animation_player.h"
 #include "game_settings.h"
 #include "level_file.h"
 
@@ -8,18 +9,21 @@
 
 #include <span>
 
+struct loaded_model;
+
 namespace buz
 {
 	class world_renderer_3d;
 }
 
 // The player: where Snake is, which way he faces, and how he moves.
-// Drawn as a greybox for now: the Snake model is skinned, which the engine
-// doesn't draw (see the animation notes in the plan).
+// Drawn with his own model, which has an idle and a run clip (no walk):
+// idle when standing, run when moving.
 class snake final
 {
 public:
-	snake(const snake_settings& settings, const spawn_point& start);
+	// `model` is owned by the asset_cache; nullptr draws a greybox instead.
+	snake(const snake_settings& settings, const spawn_point& start, const loaded_model* model);
 
 	// `move_direction` is where the player pushes, on the ground in world
 	// space: unit length, or zero when standing still. Snake turns towards it
@@ -39,4 +43,5 @@ private:
 	snake_settings m_settings;
 	buz::vec3 m_position;
 	float m_yaw;
+	animation_player m_animation;
 };

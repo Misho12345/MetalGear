@@ -69,7 +69,7 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 	, m_snake_model(m_cache.get_model(k_snake_model_path, buz::rigid_skinning::yes))
 	, m_guard_model(m_cache.get_model(k_guard_model_path, buz::rigid_skinning::yes))
 	, m_camera(m_settings.camera, m_level.get_snake_start().position)
-	, m_snake(m_settings.snake, m_level.get_snake_start())
+	, m_snake(m_settings.snake, m_level.get_snake_start(), m_snake_model)
 {
 	m_font.atlas = buz::load_texture(engine, "shared/fonts/font_8x8.png");
 
