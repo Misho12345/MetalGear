@@ -21,8 +21,11 @@ namespace
 	const float k_walk_within_cos = std::cos(buz::radians(5.0f));
 
 	constexpr float k_height = 1.8f;     // metres, the model is scaled to it
+	constexpr float k_eye_height = 1.6f; // where his view cone starts
 
 	const buz::color k_facing_color = { 1.0f, 0.3f, 0.3f, 1.0f };
+	const buz::color k_cone_color = { 1.0f, 0.9f, 0.2f, 1.0f };       // looking
+	const buz::color k_cone_seen_color = { 1.0f, 0.15f, 0.1f, 1.0f }; // sees Snake
 	const buz::material k_greybox_look = { { 0.36f, 0.45f, 0.30f, 1.0f }, {}, buz::lighting::yes };
 
 	buz::vec3 on_ground(const buz::vec3 v)
@@ -136,6 +139,9 @@ void guard::draw_debug(buz::world_renderer_3d& world) const
 {
 	const buz::vec3 chest = m_position + buz::vec3(0.0f, 1.2f, 0.0f);
 	buz::debug_draw::line(world, chest, chest + direction_of(m_yaw), k_facing_color);
+
+	const buz::vec3 eye = m_position + buz::vec3(0.0f, k_eye_height, 0.0f);
+	buz::debug_draw::cone(world, eye, direction_of(m_yaw), m_settings.view_distance, m_settings.view_half_angle, m_sees_snake ? k_cone_seen_color : k_cone_color);
 }
 
 buz::vec3 guard::get_position() const

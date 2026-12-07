@@ -94,6 +94,7 @@ void metal_gear_game::on_update(buz::engine& engine, const float delta_seconds)
 	for (guard& each_guard : m_guards)
 	{
 		each_guard.update(delta_seconds);
+		each_guard.look_for(m_snake.get_position());
 	}
 	m_camera.update(m_snake.get_position(), delta_seconds);
 }
