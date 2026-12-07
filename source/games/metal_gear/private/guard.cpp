@@ -20,7 +20,7 @@ namespace
 	// He walks once he faces the next point to within this angle, and turns on the spot otherwise
 	const float k_walk_within_cos = std::cos(buz::radians(5.0f));
 
-	constexpr float k_height = 1.8f; // metres, the model is scaled to it
+	constexpr float k_height = 1.8f;     // metres, the model is scaled to it
 
 	const buz::color k_facing_color = { 1.0f, 0.3f, 0.3f, 1.0f };
 	const buz::material k_greybox_look = { { 0.36f, 0.45f, 0.30f, 1.0f }, {}, buz::lighting::yes };
@@ -86,6 +86,38 @@ void guard::update(const float delta_seconds)
 	const float step = std::min(m_settings.walk_speed * delta_seconds, distance);
 	m_position += direction * step;
 	m_animation.play("walk");
+}
+
+bool guard::can_see(const buz::vec3 point) const
+{
+	const buz::vec3 to_point = on_ground(point - m_position);
+
+	// 1. Distance first, as it's the cheapest: squared lengths compare the
+	// same way as lengths, without a square root
+	const float distance_squared = buz::dot(to_point, to_point);
+	const float view_distance = m_settings.view_distance;
+	if (distance_squared > view_distance * view_distance)
+	{
+		return false;
+	}
+	if (distance_squared < 0.0001f)
+	{
+		return true; // right on top of him: no direction to check
+	}
+
+	// 2. The angle. For unit vectors the dot product is the cosine of the
+	// angle between them, and the cosine shrinks as the angle grows from 0
+	// to 180 degrees, so "angle <= half angle" is "dot >= cos(half angle)",
+	// with no acos needed. The half angle, because the cone spreads that
+	// far to either side of where he faces
+	const buz::vec3 to_point_direction = to_point / std::sqrt(distance_squared);
+	return buz::dot(direction_of(m_yaw), to_point_direction) >= std::cos(m_settings.view_half_angle);
+}
+
+bool guard::look_for(const buz::vec3 snake_position)
+{
+	m_sees_snake = can_see(snake_position);
+	return m_sees_snake;
 }
 
 void guard::draw(buz::world_renderer_3d& world) const

@@ -28,6 +28,14 @@ public:
 
 	void update(float delta_seconds);
 
+	// Whether `point` is inside his view cone: within view_distance of him
+	// and within view_half_angle of where he faces, on the ground (heights
+	// are ignored). Walls don't block his view yet.
+	[[nodiscard]] bool can_see(buz::vec3 point) const;
+
+	// Looks for Snake: remembers whether he sees him, for the debug cone's colour.
+	bool look_for(buz::vec3 snake_position);
+
 	void draw(buz::world_renderer_3d& world) const;
 	void draw_debug(buz::world_renderer_3d& world) const;
 
@@ -42,5 +50,6 @@ private:
 	std::size_t m_target_index = 0; // the route point he is heading for
 	buz::vec3 m_position;
 	float m_yaw = 0.0f;
+	bool m_sees_snake = false;
 	animation_player m_animation;
 };
