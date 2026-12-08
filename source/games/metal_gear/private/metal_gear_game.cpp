@@ -1,6 +1,7 @@
 #include "metal_gear_game.h"
 
 #include "clip_sampling.h"
+#include "screen_projection.h"
 
 #include "asset_management/texture_loading.h"
 #include "core/assert.h"
@@ -29,6 +30,13 @@ namespace
 		return model == nullptr || std::ranges::all_of(model->model.clips, sampling_matches_frames);
 	}
 
+	// How long everything stops under the "!" before the game over screen
+	constexpr float k_spotted_seconds = 1.5f;
+
+	const buz::color k_alert_color = { 1.0f, 0.2f, 0.15f, 1.0f };
+	const buz::color k_title_color = { 0.9f, 0.85f, 0.6f, 1.0f };
+	const buz::color k_shade_color = { 0.0f, 0.0f, 0.0f, 0.6f };
+
 	// Without a level there is nothing to play, so this stops the game
 	level_file load_level_or_quit(std::string_view path)
 	{
@@ -44,6 +52,11 @@ namespace
 	float read_axis(const buz::input& input, const buz::key negative, const buz::key positive)
 	{
 		return (input.is_key_down(positive) ? 1.0f : 0.0f) - (input.is_key_down(negative) ? 1.0f : 0.0f);
+	}
+
+	bool was_start_pressed(const buz::input& input)
+	{
+		return input.was_key_pressed(buz::key::enter) || input.was_key_pressed(buz::key::space);
 	}
 
 	// The direction the player pushes, on the ground relative to the camera:
@@ -78,6 +91,15 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 	BUZ_ASSERT_MSG(clips_sample_correctly(m_snake_model), "Sampling a clip of \"{}\" doesn't reproduce its frames", k_snake_model_path);
 	BUZ_ASSERT_MSG(clips_sample_correctly(m_guard_model), "Sampling a clip of \"{}\" doesn't reproduce its frames", k_guard_model_path);
 
+	start_mission();
+	m_state = mission_state::title;
+}
+
+void metal_gear_game::start_mission()
+{
+	m_snake = snake(m_settings.snake, m_level.get_snake_start(), m_snake_model);
+
+	m_guards.clear();
 	for (const patrol_route& route : m_level.get_patrols())
 	{
 		if (!route.points.empty())
@@ -85,18 +107,56 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 			m_guards.emplace_back(m_settings.guard, route, m_guard_model);
 		}
 	}
+
+	m_camera.snap_to(m_snake.get_position());
+	m_state = mission_state::playing;
+	m_state_seconds = 0.0f;
 }
 
 void metal_gear_game::on_update(buz::engine& engine, const float delta_seconds)
 {
-	const buz::vec3 move_direction = read_move_direction(engine.get_input(), m_camera);
-	m_snake.update(move_direction, m_level.get_colliders(), delta_seconds);
-	for (guard& each_guard : m_guards)
+	const buz::input& input = engine.get_input();
+	m_state_seconds += delta_seconds;
+
+	switch (m_state)
 	{
-		each_guard.update(delta_seconds);
-		each_guard.look_for(m_snake.get_position());
+	case mission_state::title:
+	case mission_state::game_over:
+		if (was_start_pressed(input))
+		{
+			start_mission();
+		}
+		break;
+
+	case mission_state::playing:
+		update_playing(input, delta_seconds);
+		break;
+
+	case mission_state::spotted:
+		if (m_state_seconds >= k_spotted_seconds)
+		{
+			m_state = mission_state::game_over;
+			m_state_seconds = 0.0f;
+		}
+		break;
 	}
+}
+
+void metal_gear_game::update_playing(const buz::input& input, const float delta_seconds)
+{
+	const buz::vec3 move_direction = read_move_direction(input, m_camera);
+	m_snake.update(move_direction, m_level.get_colliders(), delta_seconds);
 	m_camera.update(m_snake.get_position(), delta_seconds);
+
+	for (std::size_t i = 0; i < m_guards.size(); ++i)
+	{
+		m_guards[i].update(delta_seconds);
+		if (m_guards[i].look_for(m_snake.get_position()))
+		{
+			m_state = mission_state::spotted;
+			m_state_seconds = 0.0f;
+		}
+	}
 }
 
 void metal_gear_game::on_render_world(buz::engine& engine, buz::world_renderer_3d& world)
@@ -120,12 +180,53 @@ void metal_gear_game::on_render_world(buz::engine& engine, buz::world_renderer_3
 	}
 }
 
-void metal_gear_game::on_render_screen(buz::engine& /*engine*/, buz::screen_renderer& screen)
+void metal_gear_game::on_render_screen(buz::engine& engine, buz::screen_renderer& screen)
 {
+	const buz::vec2 window_size = engine.get_window().get_size();
 	const buz::color text_color = { 1.0f, 1.0f, 1.0f, 0.8f };
-	screen.draw_text(m_font, "WASD/arrows move   F1 wireframe   F2 lighting   F3 stats   F4 debug lines", { 16.0f, 16.0f }, 12.0f, text_color);
 
-	// Where Snake stands, for placing colliders and patrol points in the level file
-	const buz::vec3 position = m_snake.get_position();
-	screen.draw_text(m_font, std::format("Snake x {:.2f}  z {:.2f}", position.x, position.z), { 16.0f, 36.0f }, 12.0f, text_color);
+	switch (m_state)
+	{
+	case mission_state::title:
+		screen.draw_rect({ { 0.0f, 0.0f }, window_size }, k_shade_color);
+		draw_centered_text(screen, "METAL GEAR", 0.30f * window_size.y, 48.0f, k_title_color, window_size.x);
+		draw_centered_text(screen, "THE CARGO DOCK", 0.30f * window_size.y + 64.0f, 20.0f, text_color, window_size.x);
+		draw_centered_text(screen, "Sneak past the guards without being seen", 0.60f * window_size.y, 14.0f, text_color, window_size.x);
+		draw_centered_text(screen, "Press Enter to start", 0.60f * window_size.y + 32.0f, 14.0f, text_color, window_size.x);
+		return;
+
+	case mission_state::playing:
+	{
+		screen.draw_text(m_font, "WASD/arrows move   F1 wireframe   F2 lighting   F3 stats   F4 debug lines", { 16.0f, 16.0f }, 12.0f, text_color);
+
+		// Where Snake stands, for placing colliders and patrol points in the level file
+		const buz::vec3 position = m_snake.get_position();
+		screen.draw_text(m_font, std::format("Snake x {:.2f}  z {:.2f}", position.x, position.z), { 16.0f, 36.0f }, 12.0f, text_color);
+		return;
+	}
+
+	case mission_state::spotted:
+	case mission_state::game_over:
+		break;
+	}
+
+	if (m_state == mission_state::game_over)
+	{
+		screen.draw_rect({ { 0.0f, 0.0f }, window_size }, k_shade_color);
+		draw_centered_text(screen, "GAME OVER", 0.38f * window_size.y, 40.0f, k_alert_color, window_size.x);
+		draw_centered_text(screen, "Press Enter to try again", 0.38f * window_size.y + 72.0f, 14.0f, text_color, window_size.x);
+	}
+}
+
+buz::mat4 metal_gear_game::get_view_projection(const buz::vec2 window_size) const
+{
+	const float aspect_ratio = window_size.y > 0.0f ? window_size.x / window_size.y : 1.0f;
+	return m_camera.get_projection(aspect_ratio) * m_camera.get_view();
+}
+
+void metal_gear_game::draw_centered_text(buz::screen_renderer& screen, const std::string_view text, const float top, const float pixel_height, const buz::color tint, const float window_width) const
+{
+	// The font is 8 x 8 pixels a character, so a character is as wide as it is high
+	const float width = static_cast<float>(text.size()) * pixel_height;
+	screen.draw_text(m_font, text, { 0.5f * (window_width - width), top }, pixel_height, tint);
 }
