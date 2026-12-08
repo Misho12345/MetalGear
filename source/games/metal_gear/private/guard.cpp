@@ -154,6 +154,11 @@ float guard::get_yaw() const
 	return m_yaw;
 }
 
+buz::vec3 guard::get_head_top() const
+{
+	return m_position + buz::vec3(0.0f, k_height, 0.0f);
+}
+
 const buz::vec3& guard::get_target() const
 {
 	return m_route[m_target_index];

@@ -41,6 +41,7 @@ public:
 
 	[[nodiscard]] buz::vec3 get_position() const; // feet, world space
 	[[nodiscard]] float get_yaw() const;
+	[[nodiscard]] buz::vec3 get_head_top() const; // world space, for the "!" above him
 
 private:
 	[[nodiscard]] const buz::vec3& get_target() const;
