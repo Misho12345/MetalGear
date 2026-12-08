@@ -33,6 +33,8 @@ namespace
 	// How long everything stops under the "!" before the game over screen
 	constexpr float k_spotted_seconds = 1.5f;
 
+	constexpr float k_alert_height = 0.3f;  // metres between his head and the "!"
+	constexpr float k_alert_pixels = 40.0f; // height of the "!"
 	const buz::color k_alert_color = { 1.0f, 0.2f, 0.15f, 1.0f };
 	const buz::color k_title_color = { 0.9f, 0.85f, 0.6f, 1.0f };
 	const buz::color k_shade_color = { 0.0f, 0.0f, 0.0f, 0.6f };
@@ -155,6 +157,7 @@ void metal_gear_game::update_playing(const buz::input& input, const float delta_
 		{
 			m_state = mission_state::spotted;
 			m_state_seconds = 0.0f;
+			m_spotter = i;
 		}
 	}
 }
@@ -208,6 +211,18 @@ void metal_gear_game::on_render_screen(buz::engine& engine, buz::screen_renderer
 	case mission_state::spotted:
 	case mission_state::game_over:
 		break;
+	}
+
+	// The "!" above the guard who saw Snake: his head projected to the
+	// screen, so it stays on him wherever the camera is
+	if (m_spotter < m_guards.size())
+	{
+		const buz::vec3 above_head = m_guards[m_spotter].get_head_top() + buz::vec3(0.0f, k_alert_height, 0.0f);
+		if (const std::optional<buz::vec2> at = world_to_screen(above_head, get_view_projection(window_size), window_size))
+		{
+			// Centred on the point and standing on it
+			screen.draw_text(m_font, "!", *at - buz::vec2(0.5f * k_alert_pixels, k_alert_pixels), k_alert_pixels, k_alert_color);
+		}
 	}
 
 	if (m_state == mission_state::game_over)
