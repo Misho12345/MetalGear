@@ -153,7 +153,7 @@ void metal_gear_game::update_playing(const buz::input& input, const float delta_
 	for (std::size_t i = 0; i < m_guards.size(); ++i)
 	{
 		m_guards[i].update(delta_seconds);
-		if (m_guards[i].look_for(m_snake.get_position()))
+		if (m_guards[i].look_for(m_snake.get_position()) && m_state == mission_state::playing)
 		{
 			m_state = mission_state::spotted;
 			m_state_seconds = 0.0f;
