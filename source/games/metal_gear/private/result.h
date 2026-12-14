@@ -1,5 +1,7 @@
 #pragma once
+#include <concepts>
 #include <string>
+#include <utility>
 #include <variant>
 
 struct failure final
@@ -12,16 +14,29 @@ template<typename T = std::monostate>
 class result final
 {
 public:
-	result() : v_() {}
-	result(T value) : v_(std::move(value)) {}
-	result(failure f) : v_(std::move(f)) {}
+	result()
+		: m_v()
+	{
+	}
 
-	explicit operator bool() const { return v_.index() == 0; }
+	result(T value)
+		: m_v(std::move(value))
+	{
+	}
 
-	T& value() { return std::get<0>(v_); }
-	const T& value() const { return std::get<0>(v_); }
-	const std::string& error() const { return std::get<1>(v_).msg; }
+	result(failure f)
+		: m_v(std::move(f))
+	{
+	}
+
+	explicit operator bool() const { return m_v.index() == 0; }
+
+	[[nodiscard]] T& value() { return std::get<0>(m_v); }
+
+	[[nodiscard]] const T& value() const { return std::get<0>(m_v); }
+
+	[[nodiscard]] const std::string& error() const { return std::get<1>(m_v).msg; }
 
 private:
-	std::variant<T, failure> v_;
+	std::variant<T, failure> m_v;
 };
