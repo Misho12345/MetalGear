@@ -11,7 +11,7 @@ float wrap_angle(const float angle)
 
 float yaw_of(const buz::vec3 direction)
 {
-	// x = sin(yaw) and z = cos(yaw), so tan(yaw) = x / z
+	// x / z and not z / x because yaw 0 is +z
 	return std::atan2(direction.x, direction.z);
 }
 
@@ -22,11 +22,9 @@ buz::vec3 direction_of(const float yaw)
 
 float turn_towards(const float yaw, const float target_yaw, const float max_step)
 {
-	// The difference wrapped into [-pi, pi) is the shortest way round: its
-	// sign says which way to turn, its size how far
-	const float difference = wrap_angle(target_yaw - yaw);
-	const float step = buz::clamp(difference, -max_step, max_step);
-	return wrap_angle(yaw + step);
+	// wrapped => never more than half a turn => the shortest way
+	const float diff = wrap_angle(target_yaw - yaw);
+	return wrap_angle(yaw + buz::clamp(diff, -max_step, max_step));
 }
 
 float turn_towards_direction(const float yaw, const buz::vec3 target_direction, const float max_step)
@@ -34,11 +32,11 @@ float turn_towards_direction(const float yaw, const buz::vec3 target_direction, 
 	const buz::vec3 forward = direction_of(yaw);
 	const buz::vec3 target = buz::normalize(buz::vec3(target_direction.x, 0.0f, target_direction.z));
 
-	// Rounding can push the dot of two unit vectors just past 1, where acos has no answer
+	// clamped because rounding can push the dot past 1, and acos gives nan then
 	const float angle = std::acos(buz::clamp(buz::dot(forward, target), -1.0f, 1.0f));
 
-	// Only the y of the cross product is left when both vectors lie on the
-	// ground. Exactly behind (y = 0) either way is as short, so turn left
+	// cross points up -> target is on the left -> yaw grows
+	// 0 is either straight ahead or right behind, so the side doesn't matter
 	const float side = buz::cross(forward, target).y >= 0.0f ? 1.0f : -1.0f;
 
 	return wrap_angle(yaw + side * std::min(angle, max_step));
