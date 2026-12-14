@@ -1,131 +1,123 @@
 #include "level_file.h"
 
-#include "json_reading.h"
-
 #include "core/json.h"
 #include "core/log.h"
+#include "json_reading.h"
 
 namespace
 {
-	// The array member `key`, or nullptr (logged) when there is none
-	const buz::json* find_array(const buz::json& object, std::string_view key, std::string_view context)
+	// an empty array if it's missing, so the callers can just loop over it
+	const buz::json& read_array(const buz::json& object, const std::string_view key, const std::string_view context)
 	{
-		const buz::json* found = find_member(object, key);
-		if (found == nullptr || !found->is_array())
+		static const buz::json k_empty = buz::json::array();
+
+		const buz::json* array = find_member(object, key);
+		if (array && array->is_array())
 		{
-			buz::log::warn("{}: \"{}\" is missing or not an array", context, key);
-			return nullptr;
+			return *array;
 		}
-		return found;
+
+		buz::log::warn("{}: {} is missing or not an array", context, key);
+		return k_empty;
 	}
 
-	std::vector<std::string> read_solid_groups(const buz::json& data, std::string_view context)
+	std::vector<std::string> read_solid_groups(const buz::json& data, const std::string_view context)
 	{
-		std::vector<std::string> result;
-		if (const buz::json* groups = find_array(data, "solid_groups", context))
+		std::vector<std::string> groups;
+		for (const buz::json& group : read_array(data, "solid_groups", context))
 		{
-			for (const buz::json& group : *groups)
+			if (group.is_string())
 			{
-				if (group.is_string())
-				{
-					result.push_back(group.get<std::string>());
-				}
-				else
-				{
-					buz::log::warn("{}: a \"solid_groups\" entry is not a string; skipped", context);
-				}
+				groups.push_back(group.get<std::string>());
+			}
+			else
+			{
+				buz::log::warn("{}: skipped a solid group that's not a string", context);
 			}
 		}
-		return result;
+		return groups;
 	}
 
-	std::vector<buz::aabb> read_walls(const buz::json& data, std::string_view context)
+	std::vector<buz::aabb> read_walls(const buz::json& data, const std::string_view context)
 	{
-		std::vector<buz::aabb> result;
-		if (const buz::json* walls = find_array(data, "walls", context))
+		std::vector<buz::aabb> walls;
+		for (const buz::json& wall : read_array(data, "walls", context))
 		{
-			for (const buz::json& wall : *walls)
+			if (const std::optional<buz::aabb> box = as_box(wall))
 			{
-				if (const std::optional<buz::aabb> box = as_box(wall))
-				{
-					result.push_back(*box);
-				}
-				else
-				{
-					buz::log::warn("{}: wall \"{}\" needs a \"center\" and a \"size\"; skipped", context, read_string(wall, "name", "?", context));
-				}
+				walls.push_back(*box);
+			}
+			else
+			{
+				buz::log::warn("{}: skipped wall {}, it has no center or size", context,
+					read_string(wall, "name", "?", context));
 			}
 		}
-		return result;
+		return walls;
 	}
 
-	spawn_point read_spawn(const buz::json& section, std::string_view context)
+	spawn_point read_spawn(const buz::json& json, const std::string_view context)
 	{
-		spawn_point result;
-		result.position = read_vec3(section, "position", result.position, context);
-		result.yaw = glm::radians(read_float(section, "yaw_degrees", 0.0f, context));
-		return result;
+		spawn_point spawn;
+		spawn.position = read_vec3(json, "position", spawn.position, context);
+		spawn.yaw = buz::radians(read_float(json, "yaw_degrees", 0.0f, context));
+		return spawn;
 	}
 
-	patrol_route read_patrol(const buz::json& route, std::string_view context)
+	patrol_route read_patrol(const buz::json& json, const std::string_view context)
 	{
-		patrol_route result;
-		result.name = read_string(route, "name", "unnamed", context);
-		if (const buz::json* points = find_array(route, "points", context))
+		patrol_route route;
+		route.name = read_string(json, "name", "unnamed", context);
+
+		for (const buz::json& point : read_array(json, "points", context))
 		{
-			for (const buz::json& point : *points)
+			if (const std::optional<buz::vec3> pos = as_vec3(point))
 			{
-				if (const std::optional<buz::vec3> position = as_vec3(point))
-				{
-					result.points.push_back(*position);
-				}
-				else
-				{
-					buz::log::warn("{}: patrol \"{}\" has a point that is not [x, y, z]; skipped", context, result.name);
-				}
+				route.points.push_back(*pos);
+			}
+			else
+			{
+				buz::log::warn("{}: skipped a point of patrol {}, not [x, y, z]", context, route.name);
 			}
 		}
-		return result;
+		return route;
 	}
-}
+} // namespace
 
-std::optional<level_file> load_level_file(std::string_view path)
+std::optional<level_file> load_level_file(const std::string_view path)
 {
 	const buz::json data = buz::load_json(path);
 	if (data.is_discarded())
 	{
-		return std::nullopt; // load_json logged why
-	}
-
-	level_file result;
-	result.scene = read_string(data, "scene", "", path);
-	if (result.scene.empty())
-	{
-		buz::log::error("Level \"{}\" names no scene", path);
 		return std::nullopt;
 	}
 
-	result.scene_scale = read_float(data, "scene_scale", 1.0f, path);
-	result.solid_groups = read_solid_groups(data, path);
-	result.walls = read_walls(data, path);
-	result.snake_start = read_spawn(read_section(data, "snake_start", path), path);
-
-	if (const buz::json* exit = find_member(data, "exit"); exit != nullptr && as_box(*exit))
+	level_file level;
+	level.scene = read_string(data, "scene", "", path);
+	if (level.scene.empty())
 	{
-		result.exit = *as_box(*exit);
+		buz::log::error("level {} has no scene", path);
+		return std::nullopt;
+	}
+
+	level.scene_scale = read_float(data, "scene_scale", 1.0f, path);
+	level.solid_groups = read_solid_groups(data, path);
+	level.walls = read_walls(data, path);
+	level.snake_start = read_spawn(read_section(data, "snake_start", path), path);
+
+	if (const auto exit = as_box(read_section(data, "exit", path)))
+	{
+		level.exit = *exit;
 	}
 	else
 	{
-		buz::log::warn("{}: \"exit\" is missing or has no \"center\" and \"size\"; the mission can't be completed", path);
+		buz::log::warn("{}: no valid exit, the mission can't be completed", path);
 	}
 
-	if (const buz::json* patrols = find_array(data, "patrols", path))
+	for (const buz::json& route : read_array(data, "patrols", path))
 	{
-		for (const buz::json& route : *patrols)
-		{
-			result.patrols.push_back(read_patrol(route, path));
-		}
+		level.patrols.push_back(read_patrol(route, path));
 	}
 
-	return result;
+	return level;
 }

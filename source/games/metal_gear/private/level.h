@@ -1,16 +1,18 @@
 #pragma once
-#include "level_file.h"
 
 #include "core/aabb.h"
 #include "core/math.h"
+#include "level_file.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
 class asset_cache;
+class metal_gear_game;
 struct loaded_model;
 
 namespace buz
@@ -18,25 +20,26 @@ namespace buz
 	class world_renderer_3d;
 }
 
-// One model standing somewhere in the level
-struct placement
+// one model standing somewhere in the level
+struct placement final
 {
-	std::string name;          // node names from the root scene down, e.g. "dock_main/crates/container_a_12"
-	const loaded_model* model; // owned by the asset_cache
-	buz::mat4 world;           // model space to world space
+	// path of node names, e.g. "dock_main/crates/container_a_12"
+	std::string name;
+
+	const loaded_model* model{ nullptr }; // owned by asset_cache
+	buz::mat4 world{ 1.0f };
 };
 
-// A level while it is being played: the models it is drawn with (from its
-// scene) and its gameplay data (from its level file), with the boxes that
-// block movement worked out from both.
+// the models of a level's scene and the colliders made from them
 class level final
 {
 public:
-	level(asset_cache& cache, level_file layout);
+	level(const level&) = delete;
+	level(level&&) = delete;
+	level& operator=(const level&) = delete;
+	level& operator=(level&&) = delete;
 
 	void draw(buz::world_renderer_3d& world) const;
-
-	// Colliders, the exit and the patrol routes, for debug draw (F4)
 	void draw_debug(buz::world_renderer_3d& world) const;
 
 	[[nodiscard]] std::span<const buz::aabb> get_colliders() const;
@@ -44,21 +47,30 @@ public:
 	[[nodiscard]] const buz::aabb& get_exit() const;
 	[[nodiscard]] std::span<const patrol_route> get_patrols() const;
 
-	[[nodiscard]] const placement* find(std::string_view name) const;
-	[[nodiscard]] std::size_t get_placement_count() const;
+	// nullptr if there is none
+	[[nodiscard]]
+	const placement* find(std::string_view name) const;
+
+	[[nodiscard]] size_t get_placement_count() const;
 
 private:
-	enum class pass
+	level(asset_cache& cache, level_file layout);
+
+	enum class pass : uint8_t
 	{
 		opaque,
-		see_through
+		see_through,
 	};
 
-	void add_scene(asset_cache& cache, const std::string& scene_id, const buz::mat4& parent_world, const std::string& name_prefix, std::vector<std::string>& visiting);
+	// visiting has the scenes that are being added right now, outermost first
+	void add_scene(asset_cache& cache, const std::string& scene_id, const buz::mat4& parent_world,
+		const std::string& name_prefix, std::vector<std::string>& visiting);
 	void add_colliders();
 	void draw_pass(buz::world_renderer_3d& world, pass which) const;
 
 	level_file m_layout;
 	std::vector<placement> m_placements;
-	std::vector<buz::aabb> m_colliders; // world space, metres
+	std::vector<buz::aabb> m_colliders; // world space
+
+	friend ::metal_gear_game;
 };

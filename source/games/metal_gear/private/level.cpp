@@ -8,73 +8,73 @@
 #include "renderer_3d/mesh.h"
 #include "renderer_3d/world_renderer_3d.h"
 
-#include <glm/ext/matrix_transform.hpp>
-
 #include <algorithm>
+#include <glm/ext/matrix_transform.hpp>
 #include <optional>
 #include <utility>
 
 namespace
 {
-	const buz::color k_collider_color = { 1.0f, 0.8f, 0.1f, 1.0f };
-	const buz::color k_exit_color = { 0.2f, 1.0f, 0.3f, 1.0f };
-	const buz::color k_patrol_color = { 0.3f, 0.9f, 1.0f, 1.0f };
+	constexpr buz::color k_collider_color{ 1.0f, 0.8f, 0.1f, 1.0f };
+	constexpr buz::color k_exit_color{ 0.2f, 1.0f, 0.3f, 1.0f };
+	constexpr buz::color k_patrol_color{ 0.3f, 0.9f, 1.0f, 1.0f };
+
 	constexpr float k_patrol_point_radius = 0.15f;
 
-	// Whether `name` is `group` itself or something inside it ("dock_main/crates" holds "dock_main/crates/container_a_00")
-	bool is_in_group(std::string_view name, std::string_view group)
+	// dock/crates has dock/crates/container_a in it, but not dock/crates_big
+	bool is_in_group(const std::string_view name, const std::string_view group)
 	{
 		return name.starts_with(group) && (name.size() == group.size() || name[group.size()] == '/');
 	}
 
-	bool is_solid(const placement& item, const std::vector<std::string>& solid_groups)
-	{
-		return std::ranges::any_of(solid_groups, [&item](const std::string& group) { return is_in_group(item.name, group); });
-	}
-
-	// The world space box around every mesh of a placed model, or nothing when it has no meshes
 	std::optional<buz::aabb> get_world_bounds(const placement& item)
 	{
-		std::optional<buz::aabb> result;
-		const std::vector<buz::model_node>& nodes = item.model->model.nodes;
-		for (std::size_t i = 0; i < nodes.size(); ++i)
+		const loaded_model& model = *item.model;
+		const std::vector<buz::model_node>& nodes = model.model.nodes;
+
+		std::optional<buz::aabb> bounds;
+		for (size_t i = 0; i < nodes.size(); ++i)
 		{
 			if (!nodes[i].shape)
 			{
 				continue;
 			}
 
-			const buz::aabb part = transformed_bounds(nodes[i].shape->get_bounds(), item.world * item.model->node_world[i]);
-			result = result ? merged(*result, part) : part;
+			// every node on its own and not rest_bounds, because the box around a rotated box is bigger than it has to be
+			const buz::aabb part = transformed_bounds(nodes[i].shape->get_bounds(), item.world * model.node_world[i]);
+			bounds = bounds ? merged(*bounds, part) : part;
 		}
-		return result;
+		return bounds;
 	}
-}
+} // namespace
 
 level::level(asset_cache& cache, level_file layout)
 	: m_layout(std::move(layout))
 {
-	std::vector<std::string> visiting;
 	const buz::mat4 root = glm::scale(buz::mat4(1.0f), buz::vec3(m_layout.scene_scale));
+
+	std::vector<std::string> visiting;
 	add_scene(cache, m_layout.scene, root, "", visiting);
 	add_colliders();
 
-	buz::log::info("Level \"{}\": {} placements, {} colliders, {} patrol routes", m_layout.scene, m_placements.size(), m_colliders.size(), m_layout.patrols.size());
+	buz::log::info("level {}: {} placements, {} colliders, {} patrol routes", m_layout.scene, m_placements.size(),
+		m_colliders.size(), m_layout.patrols.size());
 }
 
-void level::add_scene(asset_cache& cache, const std::string& scene_id, const buz::mat4& parent_world, const std::string& name_prefix, std::vector<std::string>& visiting)
+void level::add_scene(asset_cache& cache, const std::string& scene_id, const buz::mat4& parent_world,
+	const std::string& name_prefix, std::vector<std::string>& visiting)
 {
-	// A scene that contains itself (directly or through others) would recurse forever
+	// would recurse forever otherwise
 	if (std::ranges::find(visiting, scene_id) != visiting.end())
 	{
-		buz::log::error("Scene \"{}\" contains itself; skipped", scene_id);
+		buz::log::error("scene {} contains itself, skipped", scene_id);
 		return;
 	}
 
 	const scene* source = cache.get_scene(scene_id);
-	if (source == nullptr)
+	if (!source)
 	{
-		return; // the cache already logged why
+		return;
 	}
 
 	visiting.push_back(scene_id);
@@ -99,15 +99,19 @@ void level::add_colliders()
 {
 	for (const std::string& group : m_layout.solid_groups)
 	{
-		if (std::ranges::none_of(m_placements, [&group](const placement& item) { return is_in_group(item.name, group); }))
+		const auto in_group = [&](const placement& p) { return is_in_group(p.name, group); };
+
+		if (std::ranges::none_of(m_placements, in_group))
 		{
-			buz::log::warn("Solid group \"{}\" matches no placement in \"{}\"", group, m_layout.scene);
+			buz::log::warn("solid group {} matches nothing in {}", group, m_layout.scene);
 		}
 	}
 
 	for (const placement& item : m_placements)
 	{
-		if (!is_solid(item, m_layout.solid_groups))
+		const auto has_placement = [&](const std::string& group) { return is_in_group(item.name, group); };
+
+		if (!std::ranges::any_of(m_layout.solid_groups, has_placement))
 		{
 			continue;
 		}
@@ -123,33 +127,41 @@ void level::add_colliders()
 
 void level::draw(buz::world_renderer_3d& world) const
 {
-	// See-through parts (the water) last, so whatever is behind them is already drawn
+	// the water last, so what's behind it is already drawn
 	draw_pass(world, pass::opaque);
 	draw_pass(world, pass::see_through);
 }
 
-void level::draw_pass(buz::world_renderer_3d& world, pass which) const
+void level::draw_pass(buz::world_renderer_3d& world, const pass which) const
 {
 	for (const placement& item : m_placements)
 	{
-		const std::vector<buz::model_node>& nodes = item.model->model.nodes;
-		for (std::size_t i = 0; i < nodes.size(); ++i)
+		const loaded_model& model = *item.model;
+		const std::vector<buz::model_node>& nodes = model.model.nodes;
+
+		for (size_t i = 0; i < nodes.size(); ++i)
 		{
 			const buz::model_node& node = nodes[i];
-			const pass node_pass = node.look.base_color.a < 1.0f ? pass::see_through : pass::opaque;
-			if (!node.shape || node_pass != which)
+			if (!node.shape)
 			{
 				continue;
 			}
 
-			const buz::mat4 transform = item.world * item.model->node_world[i];
-			if (const std::shared_ptr<buz::texture>& surface = item.model->textures[i])
+			const bool see_through = node.look.base_color.a < 1.0f;
+			if (see_through != (which == pass::see_through))
 			{
-				world.draw(*node.shape, node.look, *surface, transform);
+				continue;
+			}
+
+			const buz::mat4 tr = item.world * model.node_world[i];
+
+			if (const buz::texture* texture = model.node_textures[i])
+			{
+				world.draw(*node.shape, node.look, *texture, tr);
 			}
 			else
 			{
-				world.draw(*node.shape, node.look, transform);
+				world.draw(*node.shape, node.look, tr);
 			}
 		}
 	}
@@ -157,21 +169,23 @@ void level::draw_pass(buz::world_renderer_3d& world, pass which) const
 
 void level::draw_debug(buz::world_renderer_3d& world) const
 {
-	for (const buz::aabb& collider : m_colliders)
+	for (const buz::aabb& col : m_colliders)
 	{
-		buz::debug_draw::box(world, collider, k_collider_color);
+		buz::debug_draw::box(world, col, k_collider_color);
 	}
 
 	buz::debug_draw::box(world, m_layout.exit, k_exit_color);
 
 	for (const patrol_route& route : m_layout.patrols)
 	{
-		for (std::size_t i = 0; i < route.points.size(); ++i)
+		const std::vector<buz::vec3>& points = route.points;
+
+		for (size_t i = 0; i < points.size(); ++i)
 		{
-			const buz::vec3& from = route.points[i];
-			const buz::vec3& to = route.points[(i + 1) % route.points.size()];
-			buz::debug_draw::sphere(world, from, k_patrol_point_radius, k_patrol_color);
-			buz::debug_draw::line(world, from, to, k_patrol_color);
+			const buz::vec3 next = points[(i + 1) % points.size()];
+
+			buz::debug_draw::sphere(world, points[i], k_patrol_point_radius, k_patrol_color);
+			buz::debug_draw::line(world, points[i], next, k_patrol_color);
 		}
 	}
 }
@@ -196,13 +210,13 @@ std::span<const patrol_route> level::get_patrols() const
 	return m_layout.patrols;
 }
 
-const placement* level::find(std::string_view name) const
+const placement* level::find(const std::string_view name) const
 {
-	const auto found = std::ranges::find(m_placements, name, &placement::name);
-	return found != m_placements.end() ? &*found : nullptr;
+	const auto it = std::ranges::find(m_placements, name, &placement::name);
+	return it != m_placements.end() ? &*it : nullptr;
 }
 
-std::size_t level::get_placement_count() const
+size_t level::get_placement_count() const
 {
 	return m_placements.size();
 }
