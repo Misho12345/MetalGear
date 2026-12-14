@@ -1,75 +1,73 @@
 #include "game_settings.h"
 
-#include "json_reading.h"
-
 #include "core/json.h"
 #include "core/log.h"
+#include "json_reading.h"
 
 #include <string>
 
 namespace
 {
-	// Reads an angle the file writes in degrees
-	float read_degrees(const buz::json& section, std::string_view key, const float fallback_radians, std::string_view context)
+	float read_degrees(const buz::json& json, const std::string_view key, const float fallback_radians,
+		const std::string_view ctx)
 	{
-		return glm::radians(read_float(section, key, glm::degrees(fallback_radians), context));
+		return buz::radians(read_float(json, key, buz::degrees(fallback_radians), ctx));
 	}
 
-	snake_settings read_snake(const buz::json& section, std::string_view context)
+	snake_settings read_snake(const buz::json& json, const std::string_view ctx)
 	{
-		const snake_settings defaults;
-		snake_settings result;
-		result.walk_speed = read_float(section, "walk_speed", defaults.walk_speed, context);
-		result.turn_speed = read_degrees(section, "turn_speed_degrees", defaults.turn_speed, context);
-		result.radius = read_float(section, "radius", defaults.radius, context);
-		result.height = read_float(section, "height", defaults.height, context);
-		return result;
+		snake_settings s;
+		s.walk_speed = read_float(json, "walk_speed", s.walk_speed, ctx);
+		s.turn_speed = read_degrees(json, "turn_speed_degrees", s.turn_speed, ctx);
+		s.radius = read_float(json, "radius", s.radius, ctx);
+		s.height = read_float(json, "height", s.height, ctx);
+		return s;
 	}
 
-	guard_settings read_guard(const buz::json& section, std::string_view context)
+	guard_settings read_guard(const buz::json& json, const std::string_view ctx)
 	{
-		const guard_settings defaults;
-		guard_settings result;
-		result.walk_speed = read_float(section, "walk_speed", defaults.walk_speed, context);
-		result.turn_speed = read_degrees(section, "turn_speed_degrees", defaults.turn_speed, context);
-		result.view_distance = read_float(section, "view_distance", defaults.view_distance, context);
-		result.view_half_angle = read_degrees(section, "view_half_angle_degrees", defaults.view_half_angle, context);
-		return result;
+		guard_settings s;
+		s.walk_speed = read_float(json, "walk_speed", s.walk_speed, ctx);
+		s.turn_speed = read_degrees(json, "turn_speed_degrees", s.turn_speed, ctx);
+		s.view_distance = read_float(json, "view_distance", s.view_distance, ctx);
+		s.view_half_angle = read_degrees(json, "view_half_angle_degrees", s.view_half_angle, ctx);
+		return s;
 	}
 
-	camera_settings read_camera(const buz::json& section, std::string_view context)
+	camera_settings read_camera(const buz::json& json, const std::string_view ctx)
 	{
-		const camera_settings defaults;
-		camera_settings result;
-		result.height = read_float(section, "height", defaults.height, context);
-		result.distance = read_float(section, "distance", defaults.distance, context);
-		result.field_of_view = read_degrees(section, "field_of_view_degrees", defaults.field_of_view, context);
-		result.follow_sharpness = read_float(section, "follow_sharpness", defaults.follow_sharpness, context);
+		camera_settings s;
+		s.height = read_float(json, "height", s.height, ctx);
+		s.distance = read_float(json, "distance", s.distance, ctx);
+		s.field_of_view = read_degrees(json, "field_of_view_degrees", s.field_of_view, ctx);
+		s.follow_sharpness = read_float(json, "follow_sharpness", s.follow_sharpness, ctx);
 
-		// Straight down (distance 0) makes the camera's forward on the ground undefined
+		// looking straight down, the camera has no forward on the ground
 		constexpr float k_min_distance = 0.1f;
-		if (result.distance < k_min_distance)
+		if (s.distance < k_min_distance)
 		{
-			buz::log::warn("{}: \"distance\" must be at least {}; using {}", context, k_min_distance, k_min_distance);
-			result.distance = k_min_distance;
+			buz::log::warn("{}: distance must be at least {}", ctx, k_min_distance);
+			s.distance = k_min_distance;
 		}
-		return result;
-	}
-}
 
-game_settings load_game_settings(std::string_view path)
+		return s;
+	}
+} // namespace
+
+game_settings load_game_settings(const std::string_view path)
 {
 	const buz::json data = buz::load_json(path);
 	if (data.is_discarded())
 	{
-		buz::log::error("Settings file \"{}\" could not be read; using the built-in defaults", path);
+		buz::log::error("failed to read settings {}, using the defaults", path);
 		return {};
 	}
 
-	const std::string file = std::string(path);
-	game_settings result;
-	result.snake = read_snake(read_section(data, "snake", file), file + ": snake");
-	result.guard = read_guard(read_section(data, "guard", file), file + ": guard");
-	result.camera = read_camera(read_section(data, "camera", file), file + ": camera");
-	return result;
+	const std::string file(path);
+
+	game_settings s;
+	s.snake = read_snake(read_section(data, "snake", file), file + ": snake");
+	s.guard = read_guard(read_section(data, "guard", file), file + ": guard");
+	s.camera = read_camera(read_section(data, "camera", file), file + ": camera");
+	return s;
 }

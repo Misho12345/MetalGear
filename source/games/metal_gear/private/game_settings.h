@@ -4,42 +4,44 @@
 
 #include <string_view>
 
-// Tuning values, read once at startup from a json file
-// (content/metal_gear/settings.json) so they can be changed without
-// rebuilding. Plain data. Distances are in metres, times in seconds; the file
-// writes angles in degrees, these structs hold radians.
-// The defaults below are used for anything the file leaves out.
+// the values here are the defaults for whatever settings.json leaves out
+// angles are in degrees in the file and in radians here
 
-struct snake_settings
+struct snake_settings final
 {
-	float walk_speed = 2.5f;          // metres per second
-	float turn_speed = 4.0f * buz::k_pi; // radians per second (720 degrees)
-	float radius = 0.3f;              // half the width and depth of his collision box
-	float height = 1.8f;
+	float walk_speed{ 2.5f };             // m/s
+	float turn_speed{ 4.0f * buz::k_pi }; // rad/s
+	float radius{ 0.3f };                 // half the width of his collider
+	float height{ 1.8f };
 };
 
-struct guard_settings
+struct guard_settings final
 {
-	float walk_speed = 1.5f;              // metres per second
-	float turn_speed = 1.5f * buz::k_pi;  // radians per second (270 degrees)
-	float view_distance = 8.0f;           // how far a guard sees, metres
-	float view_half_angle = buz::k_pi / 6.0f; // from the guard's forward to the edge of the cone (30 degrees)
+	float walk_speed{ 1.5f };             // m/s
+	float turn_speed{ 1.5f * buz::k_pi }; // rad/s
+	float view_distance{ 8.0f };
+
+	// from his forward to the edge of the cone
+	float view_half_angle{ buz::k_pi / 6.0f };
 };
 
-struct camera_settings
+struct camera_settings final
 {
-	float height = 11.0f;                 // above the point it looks at
-	float distance = 5.0f;                // towards the bottom of the screen (+z) from the point it looks at; > 0
-	float field_of_view = buz::k_pi / 4.0f; // vertical, radians (45 degrees)
-	float follow_sharpness = 6.0f;        // how quickly it catches up with Snake, per second; 0 snaps
+	// relative to the point it looks at
+	float height{ 11.0f };
+	float distance{ 5.0f }; // towards +z, can't be 0
+
+	float field_of_view{ buz::k_pi / 4.0f }; // vertical
+	float follow_sharpness{ 6.0f };          // 1/s, 0 = no smoothing
 };
 
-struct game_settings
+struct game_settings final
 {
 	snake_settings snake;
 	guard_settings guard;
 	camera_settings camera;
 };
 
-// Reads the settings file. A missing file or value is logged and the default used.
-[[nodiscard]] game_settings load_game_settings(std::string_view path);
+// anything missing in the file is logged and left at its default
+[[nodiscard]]
+game_settings load_game_settings(std::string_view path);
