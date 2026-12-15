@@ -1,12 +1,11 @@
 #pragma once
 
-#include "scene.h"
-
 #include "asset_management/model_loading.h"
 #include "core/aabb.h"
 #include "core/math.h"
 #include "core/texture_id.h"
 #include "renderer_3d/model.h"
+#include "scene.h"
 
 #include <memory>
 #include <optional>
@@ -14,51 +13,66 @@
 #include <unordered_map>
 #include <vector>
 
+class metal_gear_game;
+
 namespace buz
 {
 	class engine;
 	class texture;
 }
 
-// A model with what drawing it needs, worked out once when it is loaded
+// a model and everything needed to draw it, worked out once on load
 struct loaded_model final
 {
 	buz::model model;
-	std::vector<std::shared_ptr<buz::texture>> textures; // one per node; nullptr when the node has no image (owning)
-	std::vector<const buz::texture*> node_textures;      // the same, as world.draw(model, ...) takes them
-	std::vector<buz::mat4> node_world;                   // one per node, in the rest pose
-	buz::aabb rest_bounds;                               // around every part, in the rest pose, model space
-	buz::rigid_skinning skinning = buz::rigid_skinning::no;
+
+	// one per node, nullptr if the node has no image
+	std::vector<std::shared_ptr<buz::texture>> textures;
+
+	// same as textures, but in the form world.draw(model, ...) takes them
+	std::vector<const buz::texture*> node_textures;
+
+	std::vector<buz::mat4> node_world; // rest pose, node -> model space
+	buz::aabb rest_bounds;             // rest pose, model space
+	buz::rigid_skinning skinning{ buz::rigid_skinning::no };
 };
 
-// Loads every model, scene and texture once and hands the same one out again
-// for the same id. The cache owns them all; what it hands out are plain
-// pointers that stay valid as long as the cache lives (unordered_map never
-// moves its elements, even when it grows). The pointers are const: everyone
-// shares the same model, so nobody may change it.
+// loads every model, scene and texture once and shares it
+// the pointers it hands out stay valid for as long as the cache lives
 class asset_cache final
 {
 public:
-	explicit asset_cache(buz::engine& engine);
-
 	asset_cache(const asset_cache&) = delete;
-	asset_cache(asset_cache&&) noexcept = delete;
+	asset_cache(asset_cache&&) = delete;
 	asset_cache& operator=(const asset_cache&) = delete;
-	asset_cache& operator=(asset_cache&&) noexcept = delete;
+	asset_cache& operator=(asset_cache&&) = delete;
 
-	// nullptr when the file can't be loaded (logged once: a failure is cached too).
-	// A character with a skin is read as rigid parts with rigid_skinning::yes;
-	// a file must always be asked for the same way, as the cache keeps one copy.
-	[[nodiscard]] const loaded_model* get_model(const std::string& asset_id, buz::rigid_skinning skinning = buz::rigid_skinning::no);
-	[[nodiscard]] const scene* get_scene(const std::string& asset_id);
+	// nullptr if it failed to load
+	// there is one copy per file, so a file always has to be asked for with the same skinning
+	[[nodiscard]]
+	const loaded_model* get_model(const std::string& asset_id, buz::rigid_skinning skinning = buz::rigid_skinning::no);
+
+	// nullptr if it failed to load
+	[[nodiscard]]
+	const scene* get_scene(const std::string& asset_id);
 
 private:
-	[[nodiscard]] loaded_model make_loaded_model(buz::model source, buz::rigid_skinning skinning);
-	[[nodiscard]] std::shared_ptr<buz::texture> get_texture(const buz::texture_id& id);
+	explicit asset_cache(buz::engine& engine);
+
+	[[nodiscard]]
+	loaded_model make_loaded_model(buz::model source, buz::rigid_skinning skinning);
+
+	[[nodiscard]]
+	std::shared_ptr<buz::texture> get_texture(const buz::texture_id& id);
 
 	buz::engine& m_engine;
 
+	// unordered_map because assets are only looked up by id, and because it never moves its elements when it grows
+	// nullopt = failed to load, kept so the file isn't tried again every time
 	std::unordered_map<std::string, std::optional<loaded_model>> m_models;
 	std::unordered_map<std::string, std::optional<scene>> m_scenes;
+
 	std::unordered_map<buz::texture_id, std::shared_ptr<buz::texture>> m_textures;
+
+	friend ::metal_gear_game;
 };
