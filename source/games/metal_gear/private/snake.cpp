@@ -2,7 +2,6 @@
 
 #include "collision.h"
 #include "facing.h"
-
 #include "renderer_3d/debug_draw.h"
 #include "renderer_3d/material.h"
 #include "renderer_3d/world_renderer_3d.h"
@@ -11,16 +10,13 @@
 
 namespace
 {
-	// The clips in snake.glb
-	constexpr const char* k_standing_clip = "idle";
-	constexpr const char* k_moving_clip = "run";
+	// snake.glb has no walk clip, so he always runs
+	constexpr const char* k_stand_clip = "idle";
+	constexpr const char* k_move_clip = "run";
 
-	const buz::material k_body_look = { { 0.30f, 0.38f, 0.48f, 1.0f }, {}, buz::lighting::yes };
-	const buz::material k_bandana_look = { { 0.15f, 0.15f, 0.18f, 1.0f }, {}, buz::lighting::yes };
-
-	const buz::color k_bounds_color = { 0.2f, 0.6f, 1.0f, 1.0f };
-	const buz::color k_facing_color = { 1.0f, 1.0f, 1.0f, 1.0f };
-}
+	constexpr buz::color k_bounds_color{ 0.2f, 0.6f, 1.0f, 1.0f };
+	constexpr buz::color k_facing_color{ 1.0f, 1.0f, 1.0f, 1.0f };
+} // namespace
 
 snake::snake(const snake_settings& settings, const spawn_point& start, const loaded_model* model)
 	: m_settings(settings)
@@ -28,44 +24,54 @@ snake::snake(const snake_settings& settings, const spawn_point& start, const loa
 	, m_yaw(start.yaw)
 	, m_animation(model, settings.height)
 {
-	m_animation.play(k_standing_clip);
+	m_animation.play(k_stand_clip);
 }
 
-void snake::update(const buz::vec3 move_direction, std::span<const buz::aabb> colliders, const float delta_seconds)
+void snake::update(const buz::vec3 move_direction, const std::span<const buz::aabb> colliders,
+	const float delta_seconds)
 {
 	m_animation.update(delta_seconds);
 
-	if (buz::dot(move_direction, move_direction) == 0.0f)
+	if (move_direction == buz::vec3(0.0f))
 	{
-		m_animation.play(k_standing_clip);
-		return; // standing still: keep facing the same way
+		m_animation.play(k_stand_clip);
+		return;
 	}
 
 	m_yaw = turn_towards(m_yaw, yaw_of(move_direction), m_settings.turn_speed * delta_seconds);
 
-	// He moves where the player pushes straight away and only his facing
-	// lags behind, which keeps the controls responsive
+	// along the input and not along m_yaw, so the controls don't lag behind while he's still turning
 	const buz::vec3 movement = move_direction * m_settings.walk_speed * delta_seconds;
 	m_position = move_and_slide(get_shape(), m_position, movement, colliders);
-	m_animation.play(k_moving_clip);
+
+	m_animation.play(k_move_clip);
 }
 
 void snake::draw(buz::world_renderer_3d& world) const
 {
 	if (m_animation.has_model())
 	{
-		// The model faces +z, which is yaw 0, so turning it by the yaw faces it his way
-		const buz::mat4 model_to_world = glm::rotate(glm::translate(buz::mat4(1.0f), m_position), m_yaw, buz::vec3(0.0f, 1.0f, 0.0f));
-		m_animation.draw(world, model_to_world);
+		const buz::mat4 tr = glm::translate(buz::mat4(1.0f), m_position);
+		m_animation.draw(world, glm::rotate(tr, m_yaw, buz::vec3(0.0f, 1.0f, 0.0f)));
 		return;
 	}
 
-	const float diameter = 2.0f * m_settings.radius;
-	world.draw_cylinder(m_position + buz::vec3(0.0f, 0.5f * m_settings.height, 0.0f), { diameter, m_settings.height, diameter }, k_body_look);
+	const buz::material body{
+		.base_color = { 0.30f, 0.38f, 0.48f, 1.0f },
+	};
+	const buz::material bandana{
+		.base_color = { 0.15f, 0.15f, 0.18f, 1.0f },
+	};
 
-	// A small box at head height on the side he faces, so the turning shows
-	const buz::vec3 head = m_position + buz::vec3(0.0f, 0.85f * m_settings.height, 0.0f) + direction_of(m_yaw) * m_settings.radius;
-	world.draw_box(head, buz::vec3(0.4f * diameter), k_bandana_look);
+	const float height = m_settings.height;
+	const float diameter = 2.0f * m_settings.radius;
+
+	const buz::vec3 center = m_position + buz::vec3(0.0f, 0.5f * height, 0.0f);
+	world.draw_cylinder(center, { diameter, height, diameter }, body);
+
+	// on the side he faces, otherwise you can't see a cylinder turn
+	const buz::vec3 head = m_position + buz::vec3(0.0f, 0.85f * height, 0.0f) + direction_of(m_yaw) * m_settings.radius;
+	world.draw_box(head, buz::vec3(0.4f * diameter), bandana);
 }
 
 void snake::draw_debug(buz::world_renderer_3d& world) const
@@ -94,5 +100,5 @@ buz::aabb snake::get_bounds() const
 buz::aabb snake::get_shape() const
 {
 	const float r = m_settings.radius;
-	return { { -r, 0.0f, -r }, { r, m_settings.height, r } };
+	return { buz::vec3(-r, 0.0f, -r), buz::vec3(r, m_settings.height, r) };
 }
