@@ -13,6 +13,7 @@
 namespace
 {
 	// a/./b//c.glb and a/b/c.glb are the same file, but would be different keys
+	[[maybe_unused]]
 	bool is_normalised(const std::string& asset_id)
 	{
 		return buz::fs::path(asset_id).lexically_normal().generic_string() == asset_id;

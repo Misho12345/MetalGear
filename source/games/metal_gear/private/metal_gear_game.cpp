@@ -2,6 +2,7 @@
 
 #include "asset_management/texture_loading.h"
 #include "clip_sampling.h"
+#include "collision.h"
 #include "core/assert.h"
 #include "engine/engine.h"
 #include "engine/input.h"
@@ -31,6 +32,7 @@ namespace
 	constexpr buz::color k_text_color{ 1.0f, 1.0f, 1.0f, 0.8f };
 	constexpr buz::color k_title_color{ 0.9f, 0.85f, 0.6f, 1.0f };
 	constexpr buz::color k_alert_color{ 1.0f, 0.2f, 0.15f, 1.0f };
+	constexpr buz::color k_complete_color{ 0.2f, 0.9f, 0.15f, 1.0f };
 	constexpr buz::color k_shade_color{ 0.0f, 0.0f, 0.0f, 0.6f };
 
 	// only used in asserts
@@ -89,7 +91,7 @@ metal_gear_game::metal_gear_game(buz::engine& engine)
 	, m_camera(m_settings.camera, m_level.get_snake_start().position)
 	, m_snake(m_settings.snake, m_level.get_snake_start(), m_snake_model)
 {
-	m_font.atlas = buz::load_texture(engine, "shared/fonts/font_8x8.png");
+	m_font.atlas = m_cache.get_texture(buz::texture_id("shared/fonts/font_8x8.png"));
 
 	BUZ_ASSERT(m_guard_model == m_cache.get_model(k_guard_model, buz::rigid_skinning::yes)
 		&& "the cache loaded the same model twice");
@@ -133,7 +135,8 @@ void metal_gear_game::on_update(buz::engine& engine, const float delta_seconds)
 	switch (m_state)
 	{
 	case mission_state::title: [[fallthrough]];
-	case mission_state::game_over:
+	case mission_state::game_over: [[fallthrough]];
+	case mission_state::complete:
 		if (start_pressed(input))
 		{
 			start_mission();
@@ -155,6 +158,12 @@ void metal_gear_game::update_playing(const buz::input& input, const float delta_
 {
 	m_snake.update(read_move_direction(input, m_camera), m_level.get_colliders(), delta_seconds);
 	m_camera.update(m_snake.get_position(), delta_seconds);
+
+	if (overlaps(m_snake.get_bounds(), m_level.get_exit()))
+	{
+		switch_to(mission_state::complete);
+		return;
+	}
 
 	for (size_t i = 0; i < m_guards.size(); ++i)
 	{
@@ -202,6 +211,10 @@ void metal_gear_game::on_render_screen(buz::engine& engine, buz::screen_renderer
 	case mission_state::game_over:
 		draw_alert(screen, window_size);
 		draw_game_over(screen, window_size);
+		break;
+
+	case mission_state::complete:
+		draw_complete(screen, window_size);
 		break;
 	}
 }
@@ -252,12 +265,23 @@ void metal_gear_game::draw_alert(buz::screen_renderer& screen, const buz::vec2 w
 
 void metal_gear_game::draw_game_over(buz::screen_renderer& screen, const buz::vec2 window_size) const
 {
-	const float title = 0.38f * window_size.y;
+	draw_end_screen(screen, window_size, "GAME OVER", k_alert_color, "Press Enter to try again");
+}
+
+void metal_gear_game::draw_complete(buz::screen_renderer& screen, buz::vec2 window_size) const
+{
+	draw_end_screen(screen, window_size, "MISSION COMPLETE", k_complete_color, "Press Enter to play again");
+}
+
+void metal_gear_game::draw_end_screen(buz::screen_renderer& screen, const buz::vec2 window_size,
+	const std::string_view title, const buz::color title_color, const std::string_view hint) const
+{
+	const float y_off = 0.38f * window_size.y;
 
 	screen.draw_rect({ buz::vec2(0.0f), window_size }, k_shade_color);
 
-	draw_centered_text(screen, "GAME OVER", title, 40.0f, k_alert_color, window_size.x);
-	draw_centered_text(screen, "Press Enter to try again", title + 72.0f, 14.0f, k_text_color, window_size.x);
+	draw_centered_text(screen, title, y_off, 40.0f, title_color, window_size.x);
+	draw_centered_text(screen, hint, y_off + 72.0f, 14.0f, k_text_color, window_size.x);
 }
 
 void metal_gear_game::draw_centered_text(buz::screen_renderer& screen, const std::string_view text, const float top,
