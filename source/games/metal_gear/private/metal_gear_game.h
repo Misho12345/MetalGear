@@ -2,15 +2,15 @@
 
 #include "asset_cache.h"
 #include "follow_camera.h"
+#include "game_framework/game_3d.h"
 #include "game_settings.h"
 #include "guard.h"
 #include "level.h"
+#include "renderer_2d/font.h"
 #include "snake.h"
 
-#include "game_framework/game_3d.h"
-#include "renderer_2d/font.h"
-
 #include <cstddef>
+#include <cstdint>
 #include <string_view>
 #include <vector>
 
@@ -19,13 +19,13 @@ namespace buz
 	class input;
 }
 
-// title -> playing -> spotted ("!") -> game over -> playing again
-enum class mission_state
+// title -> playing -> spotted -> game_over -> playing
+enum class mission_state : uint8_t
 {
-	title,     // waiting for the player to start
+	title,
 	playing,
-	spotted,   // a guard just saw Snake: everything stops under the "!"
-	game_over, // waiting for the player to try again
+	spotted, // everything is frozen while the "!" shows
+	game_over,
 };
 
 class metal_gear_game final : public buz::game_3d
@@ -39,25 +39,34 @@ protected:
 	void on_render_screen(buz::engine& engine, buz::screen_renderer& screen) override;
 
 private:
-	// Snake back at the start and the guards at the start of their routes
 	void start_mission();
 	void update_playing(const buz::input& input, float delta_seconds);
+	void switch_to(mission_state state);
 
-	[[nodiscard]] buz::mat4 get_view_projection(buz::vec2 window_size) const;
-	void draw_centered_text(buz::screen_renderer& screen, std::string_view text, float top, float pixel_height, buz::color tint, float window_width) const;
+	void draw_title(buz::screen_renderer& screen, buz::vec2 window_size) const;
+	void draw_hud(buz::screen_renderer& screen) const;
+	void draw_alert(buz::screen_renderer& screen, buz::vec2 window_size) const;
+	void draw_game_over(buz::screen_renderer& screen, buz::vec2 window_size) const;
 
-	// Members are built in this order and destroyed in reverse
+	void draw_centered_text(buz::screen_renderer& screen, std::string_view text, float top, float pixel_height,
+		buz::color tint, float window_width) const;
+
 	game_settings m_settings;
 	buz::font m_font;
-	asset_cache m_cache; // before m_level: the level points into it, so it must be destroyed after
+
+	// has to be before m_level, which keeps pointers into it
+	asset_cache m_cache;
 	level m_level;
-	const loaded_model* m_snake_model; // owned by m_cache
-	const loaded_model* m_guard_model; // every guard shares it; owned by m_cache
+
+	// owned by m_cache
+	const loaded_model* m_snake_model{ nullptr };
+	const loaded_model* m_guard_model{ nullptr };
+
 	follow_camera m_camera;
 	snake m_snake;
 	std::vector<guard> m_guards;
 
-	mission_state m_state = mission_state::title;
-	float m_state_seconds = 0.0f; // time since m_state last changed
-	std::size_t m_spotter = 0;    // the guard in m_guards who saw Snake
+	mission_state m_state{ mission_state::title };
+	float m_state_time{ 0.0f }; // seconds since the last switch_to()
+	size_t m_spotter{ 0 };      // idx of m_guards, the one who saw Snake
 };

@@ -1,6 +1,5 @@
-#include "metal_gear_game.h"
-
 #include "engine/engine.h"
+#include "metal_gear_game.h"
 
 int main(const int argc, char** argv)
 {
