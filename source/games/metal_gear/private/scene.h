@@ -28,8 +28,8 @@
 // Whether a scene node adds a model or a scene.
 enum class scene_node_kind : uint8_t
 {
-    model,
-    scene
+	model,
+	scene
 };
 
 //-------------------------------------------------------------------------
@@ -37,18 +37,18 @@ enum class scene_node_kind : uint8_t
 // that contains the node.
 struct scene_node
 {
-    std::string name;                              // as named in the file, for messages
-    scene_node_kind kind = scene_node_kind::model; // whether asset_id names a model or a scene
-    std::string asset_id;                          // content-relative path of the model or scene, already resolved against the scene file
-    buz::mat4 local_transform = buz::mat4(1.0F);   // node space to the space of the scene the node is in
+	std::string name;                              // as named in the file, for messages
+	scene_node_kind kind = scene_node_kind::model; // whether asset_id names a model or a scene
+	std::string asset_id; // content-relative path of the model or scene, already resolved against the scene file
+	buz::mat4 local_transform = buz::mat4(1.0F); // node space to the space of the scene the node is in
 };
 
 //-------------------------------------------------------------------------
 // A parsed scene file.
 struct scene
 {
-    std::string name;              // the file's "name"; unique among the loaded scenes
-    std::vector<scene_node> nodes; // in file order
+	std::string name;              // the file's "name"; unique among the loaded scenes
+	std::vector<scene_node> nodes; // in file order
 };
 
 // Parses a scene file's json. scene_id is the file's content-relative path:

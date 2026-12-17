@@ -7,6 +7,7 @@
 #include "level_file.h"
 
 #include <span>
+#include <array>
 
 struct loaded_model;
 
@@ -26,6 +27,8 @@ public:
 
 	void draw(buz::world_renderer_3d& world) const;
 	void draw_debug(buz::world_renderer_3d& world) const;
+
+	std::array<buz::vec3, 5> get_sight_points(buz::vec3 from) const;
 
 	[[nodiscard]] buz::vec3 get_position() const;
 	[[nodiscard]] float get_yaw() const;

@@ -1,7 +1,9 @@
 #include "guard.h"
 
+#include "collision.h"
 #include "core/assert.h"
 #include "facing.h"
+#include "snake.h"
 #include "renderer_3d/debug_draw.h"
 #include "renderer_3d/material.h"
 #include "renderer_3d/world_renderer_3d.h"
@@ -20,10 +22,13 @@ namespace
 
 	constexpr float k_height = 1.8f;
 	constexpr float k_eye_height = 1.6f;
+	constexpr float k_chest_height = 1.2f;
 
 	constexpr buz::color k_facing_color{ 1.0f, 0.3f, 0.3f, 1.0f };
 	constexpr buz::color k_cone_color{ 1.0f, 0.9f, 0.2f, 1.0f };
 	constexpr buz::color k_cone_seen_color{ 1.0f, 0.15f, 0.1f, 1.0f };
+	constexpr buz::color k_ray_clear_color{ 0.2f, 0.9f, 0.15f, 1.0f };
+	constexpr buz::color k_ray_blocked_color{ 0.5f, 0.5f, 0.5f, 1.0f };
 
 	buz::vec3 on_ground(const buz::vec3 v)
 	{
@@ -96,7 +101,7 @@ void guard::update(const float delta_seconds)
 	m_animation.play("walk");
 }
 
-bool guard::can_see(const buz::vec3 point) const
+bool guard::in_cone(const buz::vec3 point) const
 {
 	const buz::vec3 to_point = on_ground(point - m_position);
 
@@ -105,10 +110,10 @@ bool guard::can_see(const buz::vec3 point) const
 	{
 		return false;
 	}
-	if (dist2 < 0.0001f)
+	if (dist2 < 1e-6f)
 	{
-		return true; // on top of him, there's no direction
-	}
+		return true;
+	} // on top of him, there's no direction
 
 	// dot of unit vectors = cos of the angle between them, and cos gets smaller as the angle grows
 	// => dot >= cos(half angle) means it's inside the cone
@@ -116,9 +121,27 @@ bool guard::can_see(const buz::vec3 point) const
 	return buz::dot(direction_of(m_yaw), dir) >= std::cos(m_settings.view_half_angle);
 }
 
-bool guard::look_for(const buz::vec3 snake_position)
+bool guard::look_for(const snake& snake, const std::span<const buz::aabb> colliders)
 {
-	m_sees_snake = can_see(snake_position);
+	m_in_cone = in_cone(snake.get_position());
+
+	if (!m_in_cone)
+	{
+		m_sees_snake = false;
+		return false;
+	}
+
+	const buz::vec3 eye = get_eye();
+	const auto points = snake.get_sight_points(eye);
+
+	int visible = 0;
+	for (size_t i = 0; i < points.size(); ++i)
+	{
+		m_samples[i] = { points[i], is_clear(eye, points[i], colliders) };
+		visible += m_samples[i].clear ? 1 : 0;
+	}
+
+	m_sees_snake = visible > m_samples.size() / 2; // 2+ hits, for now
 	return m_sees_snake;
 }
 
@@ -142,12 +165,22 @@ void guard::draw_debug(buz::world_renderer_3d& world) const
 {
 	const buz::vec3 forward = direction_of(m_yaw);
 
-	const buz::vec3 chest = m_position + buz::vec3(0.0f, 1.2f, 0.0f);
+	const buz::vec3 chest = get_chest();
 	buz::debug_draw::line(world, chest, chest + forward, k_facing_color);
 
-	const buz::vec3 eye = m_position + buz::vec3(0.0f, k_eye_height, 0.0f);
+	const buz::vec3 eye = get_eye();
 	buz::debug_draw::cone(world, eye, forward, m_settings.view_distance, m_settings.view_half_angle,
 		m_sees_snake ? k_cone_seen_color : k_cone_color);
+
+	if (!m_in_cone)
+	{
+		return;
+	}
+
+	for (const auto& [point, clear] : m_samples)
+	{
+		buz::debug_draw::line(world, eye, point, clear ? k_ray_clear_color : k_ray_blocked_color);
+	}
 }
 
 buz::vec3 guard::get_position() const
@@ -168,4 +201,14 @@ buz::vec3 guard::get_head_top() const
 buz::vec3 guard::get_target() const
 {
 	return m_route[m_target_idx];
+}
+
+buz::vec3 guard::get_chest() const
+{
+	return m_position + buz::vec3(0.0f, k_chest_height, 0.0f);
+}
+
+buz::vec3 guard::get_eye() const
+{
+	return m_position + buz::vec3(0.0f, k_eye_height, 0.0f);
 }

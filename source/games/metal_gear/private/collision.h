@@ -4,10 +4,20 @@
 #include "core/math.h"
 
 #include <span>
+#include <optional>
+
+[[nodiscard]]
+bool contains(const buz::aabb& box, buz::vec3 point);
 
 // boxes that only touch don't overlap
 [[nodiscard]]
 bool overlaps(const buz::aabb& a, const buz::aabb& b);
+
+[[nodiscard]]
+std::optional<float> raycast(const buz::aabb& box, buz::vec3 origin, buz::vec3 direction, float max_t);
+
+[[nodiscard]]
+bool is_clear(buz::vec3 from, buz::vec3 to, std::span<const buz::aabb> walls);
 
 [[nodiscard]]
 buz::aabb moved(const buz::aabb& box, buz::vec3 offset);

@@ -40,7 +40,8 @@ namespace
 				continue;
 			}
 
-			// every node on its own and not rest_bounds, because the box around a rotated box is bigger than it has to be
+			// every node on its own and not rest_bounds, because the box around a rotated box is bigger than it has to
+			// be
 			const buz::aabb part = transformed_bounds(nodes[i].shape->get_bounds(), item.world * model.node_world[i]);
 			bounds = bounds ? merged(*bounds, part) : part;
 		}

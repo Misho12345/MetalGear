@@ -16,6 +16,11 @@ namespace
 
 	constexpr buz::color k_bounds_color{ 0.2f, 0.6f, 1.0f, 1.0f };
 	constexpr buz::color k_facing_color{ 1.0f, 1.0f, 1.0f, 1.0f };
+
+	constexpr float k_head = 0.9f;
+	constexpr float k_shoulders = 0.8f;
+	constexpr float k_chest = 0.7f;
+	constexpr float k_knees = 0.3f;
 } // namespace
 
 snake::snake(const snake_settings& settings, const spawn_point& start, const loaded_model* model)
@@ -80,6 +85,32 @@ void snake::draw_debug(buz::world_renderer_3d& world) const
 
 	const buz::vec3 chest = m_position + buz::vec3(0.0f, 0.5f * m_settings.height, 0.0f);
 	buz::debug_draw::line(world, chest, chest + direction_of(m_yaw), k_facing_color);
+}
+
+std::array<buz::vec3, 5> snake::get_sight_points(const buz::vec3 from) const
+{
+	const buz::vec3 up{ 0.0f, 1.0f, 0.0f };
+
+	buz::vec3 to_snake_forward = m_position - from;
+	to_snake_forward.y = 0.0f;
+
+	buz::vec3 to_snake_right{ 1.0f, 0.0f, 0.0f };
+	if (buz::dot(to_snake_forward, to_snake_forward) > 1e-6f)
+	{
+		to_snake_right = buz::normalize(buz::cross(to_snake_forward, up));
+	}
+
+	const float h = m_settings.height;
+	const buz::vec3 shoulders = m_position + up * (k_shoulders * h);
+	const float hw = 0.8f * m_settings.radius;
+
+	return {
+		m_position + up * (k_head * h),
+		m_position + up * (k_chest * h),
+		m_position + up * (k_knees * h),
+		shoulders - to_snake_right * hw,
+		shoulders + to_snake_right * hw,
+	};
 }
 
 buz::vec3 snake::get_position() const

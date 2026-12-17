@@ -165,12 +165,14 @@ void metal_gear_game::update_playing(const buz::input& input, const float delta_
 		return;
 	}
 
+	const std::span colliders = m_level.get_colliders();
+
 	for (size_t i = 0; i < m_guards.size(); ++i)
 	{
 		m_guards[i].update(delta_seconds);
 
 		// no break after the first one, the rest still have to update
-		if (m_guards[i].look_for(m_snake.get_position()) && m_state == mission_state::playing)
+		if (m_guards[i].look_for(m_snake, colliders) && m_state == mission_state::playing)
 		{
 			m_spotter = i;
 			switch_to(mission_state::spotted);
@@ -213,9 +215,7 @@ void metal_gear_game::on_render_screen(buz::engine& engine, buz::screen_renderer
 		draw_game_over(screen, window_size);
 		break;
 
-	case mission_state::complete:
-		draw_complete(screen, window_size);
-		break;
+	case mission_state::complete: draw_complete(screen, window_size); break;
 	}
 }
 
@@ -239,7 +239,8 @@ void metal_gear_game::draw_hud(buz::screen_renderer& screen) const
 
 	// for placing colliders and patrol points in the level file
 	const buz::vec3 pos = m_snake.get_position();
-	screen.draw_text(m_font, std::format("Snake x {:.2f}  z {:.2f}", pos.x, pos.z), { 16.0f, 36.0f }, 12.0f, k_text_color);
+	screen.draw_text(m_font, std::format("Snake x {:.2f}  z {:.2f}", pos.x, pos.z), { 16.0f, 36.0f }, 12.0f,
+		k_text_color);
 }
 
 void metal_gear_game::draw_alert(buz::screen_renderer& screen, const buz::vec2 window_size) const

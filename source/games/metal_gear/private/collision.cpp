@@ -1,5 +1,6 @@
 #include "collision.h"
 
+#include <algorithm>
 #include <cstdint>
 
 namespace
@@ -26,19 +27,75 @@ namespace
 			}
 
 			// back to the side it came from
-			position[axis] = distance > 0.0f
-				? col.min[axis] - shape.max[axis] - k_skin
-				: col.max[axis] - shape.min[axis] + k_skin;
+			position[axis]
+				= distance > 0.0f ? col.min[axis] - shape.max[axis] - k_skin : col.max[axis] - shape.min[axis] + k_skin;
 		}
 
 		return position;
 	}
 } // namespace
 
+bool contains(const buz::aabb& box, const buz::vec3 point)
+{
+	return point.x >= box.min.x && point.x <= box.max.x && point.y >= box.min.y && point.y <= box.max.y
+		&& point.z >= box.min.z && point.z <= box.max.z;
+}
+
 bool overlaps(const buz::aabb& a, const buz::aabb& b)
 {
 	return a.min.x < b.max.x && b.min.x < a.max.x && a.min.y < b.max.y && b.min.y < a.max.y && a.min.z < b.max.z
 		&& b.min.z < a.max.z;
+}
+
+std::optional<float> raycast(const buz::aabb& box, const buz::vec3 origin, const buz::vec3 direction, const float max_t)
+{
+	float enter = 0.0f;
+	float exit = max_t;
+
+	for (int i = 0; i < 3; ++i)
+	{
+		// discard if parallel and outside the area
+		if (direction[i] == 0.0f)
+		{
+			if (origin[i] < box.min[i] || origin[i] > box.max[i])
+			{
+				return std::nullopt;
+			}
+			continue;
+		}
+
+		// we have p(t) = origin + t * direction
+		// so to check for x where it crosses min.x
+		// origin + t * direction = min.x
+		// t = (min.x - origin) / direction
+		// enter and exit of the ray for that axis
+		const float t1 = (box.min[i] - origin[i]) / direction[i];
+		const float t2 = (box.max[i] - origin[i]) / direction[i];
+
+		enter = glm::max(enter, glm::min(t1, t2));
+		exit = glm::min(exit, glm::max(t1, t2));
+
+		if (enter > exit)
+		{
+			return std::nullopt;
+		}
+	}
+
+	return enter;
+}
+
+bool is_clear(const buz::vec3 from, const buz::vec3 to, std::span<const buz::aabb> colliders)
+{
+	const buz::vec3 offset = to - from;
+	const float distance = buz::length(offset);
+	if (distance < 1e-6f)
+	{
+		return true;
+	}
+
+	const buz::vec3 direction = offset / distance;
+	return std::ranges::none_of(colliders,
+		[&](const buz::aabb& wall) { return raycast(wall, from, direction, distance).has_value(); });
 }
 
 buz::aabb moved(const buz::aabb& box, const buz::vec3 offset)

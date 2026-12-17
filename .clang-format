@@ -1,15 +1,14 @@
 # The buz code style, so formatting is never a review topic ("bikeshedding
 # is bad"). Visual Studio, VS Code and CLion pick this file up on their own.
 # It describes the style the code already has: tabs, braces on their own
-# line, and no column limit (long lines are broken by hand, where it reads
-# best).
+# line, and lines of at most 120 columns.
 BasedOnStyle: Microsoft
 Language: Cpp
 Standard: c++20
 UseTab: AlignWithSpaces
 IndentWidth: 4
 TabWidth: 4
-ColumnLimit: 0
+ColumnLimit: 120
 BreakBeforeBraces: Custom
 BraceWrapping:
   AfterCaseLabel: true
@@ -36,8 +35,8 @@ IndentCaseLabels: false
 PointerAlignment: Left
 ReferenceAlignment: Left
 AllowShortFunctionsOnASingleLine: Inline
-AllowShortIfStatementsOnASingleLine: WithoutElse
-AllowShortBlocksOnASingleLine: Always
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortBlocksOnASingleLine: Never
 AllowShortLambdasOnASingleLine: All
 AllowShortCaseLabelsOnASingleLine: true
 AllowShortEnumsOnASingleLine: false
@@ -58,6 +57,9 @@ AlignConsecutiveAssignments: None
 AlignConsecutiveDeclarations: None
 AlignOperands: DontAlign
 AlignAfterOpenBracket: DontAlign
+AllowAllParametersOfDeclarationOnNextLine: false
+AllowAllArgumentsOnNextLine: false
+PenaltyBreakBeforeFirstCallParameter: 1000
 BreakConstructorInitializers: BeforeComma
 ConstructorInitializerIndentWidth: 4
 PackConstructorInitializers: Never
@@ -66,3 +68,4 @@ KeepEmptyLinesAtTheStartOfBlocks: false
 MaxEmptyLinesToKeep: 1
 InsertNewlineAtEOF: true
 InsertBraces: true
+ReflowComments: false

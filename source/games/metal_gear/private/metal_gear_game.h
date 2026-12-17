@@ -52,8 +52,8 @@ private:
 	void draw_game_over(buz::screen_renderer& screen, buz::vec2 window_size) const;
 	void draw_complete(buz::screen_renderer& screen, buz::vec2 window_size) const;
 
-	void draw_end_screen(buz::screen_renderer& screen, buz::vec2 window_size, std::string_view title, buz::color title_color, std::string_view hint) const;
-
+	void draw_end_screen(buz::screen_renderer& screen, buz::vec2 window_size, std::string_view title,
+		buz::color title_color, std::string_view hint) const;
 
 	void draw_centered_text(buz::screen_renderer& screen, std::string_view text, float top, float pixel_height,
 		buz::color tint, float window_width) const;
